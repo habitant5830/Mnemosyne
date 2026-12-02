@@ -37,6 +37,59 @@ browser.runtime.onMessage.addListener(async (message) => {
           videos: await MnemosyneStorage.getAllVideos(),
         };
 
+      case "EXPORT_BACKUP": {
+        const videos = await MnemosyneStorage.getAllVideos();
+
+        return {
+          success: true,
+          backup: {
+            app: "Mnemosyne",
+            formatVersion: 1,
+            exportedAt: new Date().toISOString(),
+            videos,
+          },
+        };
+      }
+
+      case "IMPORT_BACKUP": {
+        const backup = message.backup;
+
+        if (
+          !backup ||
+          backup.app !== "Mnemosyne" ||
+          backup.formatVersion !== 1 ||
+          !Array.isArray(backup.videos)
+        ) {
+          return {
+            success: false,
+            error: "Invalid or unsupported Mnemosyne backup.",
+          };
+        }
+
+        const validVideos = backup.videos.every(
+          (video) =>
+            video &&
+            typeof video === "object" &&
+            !Array.isArray(video) &&
+            typeof video.id === "string" &&
+            video.id.trim().length > 0,
+        );
+
+        if (!validVideos) {
+          return {
+            success: false,
+            error: "The backup contains invalid video records.",
+          };
+        }
+
+        const result = await MnemosyneStorage.importVideos(backup.videos);
+
+        return {
+          success: true,
+          ...result,
+        };
+      }
+
       case "GET_VIDEO":
         return {
           success: true,

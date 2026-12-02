@@ -234,3 +234,93 @@ searchInput.addEventListener("input", renderVideos);
 
 loadTheme();
 loadArchive();
+
+// Backup and restore
+const exportButton = document.getElementById("export-backup");
+const importButton = document.getElementById("import-backup");
+const backupFile = document.getElementById("backup-file");
+const backupStatus = document.getElementById("backup-status");
+
+function setBackupStatus(message) {
+  backupStatus.textContent = message;
+}
+
+exportButton.addEventListener("click", async () => {
+  exportButton.disabled = true;
+  setBackupStatus("Preparing backup...");
+
+  try {
+    const response = await browser.runtime.sendMessage({
+      type: "EXPORT_BACKUP",
+    });
+
+    if (!response?.success) {
+      throw new Error(response?.error || "Export failed");
+    }
+
+    const backup = response.backup;
+
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {
+      type: "application/json",
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    const date = new Date().toISOString().slice(0, 10);
+
+    link.href = url;
+    link.download = `mnemosyne-backup-${date}.json`;
+
+    document.body.append(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    setBackupStatus(`Backup exported: ${backup.videos.length} videos.`);
+  } catch (error) {
+    setBackupStatus(`Export failed: ${error.message}`);
+  } finally {
+    exportButton.disabled = false;
+  }
+});
+
+importButton.addEventListener("click", () => {
+  backupFile.click();
+});
+
+backupFile.addEventListener("change", async () => {
+  const file = backupFile.files[0];
+
+  if (!file) return;
+
+  importButton.disabled = true;
+  setBackupStatus("Validating backup...");
+
+  try {
+    const text = await file.text();
+    const backup = JSON.parse(text);
+
+    const response = await browser.runtime.sendMessage({
+      type: "IMPORT_BACKUP",
+      backup,
+    });
+
+    if (!response?.success) {
+      throw new Error(response?.error || "Restore failed");
+    }
+
+    setBackupStatus(
+      `Restore complete: ${response.added} added, ${response.merged} merged.`,
+    );
+
+    await loadArchive();
+    await loadOverview();
+  } catch (error) {
+    setBackupStatus(`Restore failed: ${error.message}`);
+  } finally {
+    importButton.disabled = false;
+    backupFile.value = "";
+  }
+});

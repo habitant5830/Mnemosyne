@@ -177,29 +177,9 @@ async function saveVideo(video) {
   }
 }
 
-async function publishCurrentPage(video) {
-  await browser.storage.local.set({
-    mnemosyne_current_page: video
-      ? {
-          id: video.id,
-          title: video.title,
-          channel: video.channel,
-          thumbnail: video.thumbnail,
-          url: video.url,
-          detected_at: new Date().toISOString(),
-        }
-      : null,
-  });
-}
-
 async function handleNavigation() {
   const token = ++navigationToken;
   const videoId = getCurrentVideoId();
-
-  if (!videoId) {
-    await publishCurrentPage(null);
-    return;
-  }
 
   // Prevent duplicate saves from multiple events for the same navigation.
   if (videoId === lastSavedVideoId) return;
@@ -207,8 +187,6 @@ async function handleNavigation() {
   const video = await waitForVideoData(token, videoId);
 
   if (!video || token !== navigationToken) return;
-
-  await publishCurrentPage(video);
 
   await saveVideo(video);
 

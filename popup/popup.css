@@ -265,3 +265,32 @@ footer {
   font-size: 11px;
   text-align: center;
 }
+
+.data-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.data-actions button {
+  flex: 1;
+  padding: 10px;
+  font-size: 12px;
+}
+
+.backup-status {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.backup-status:empty {
+  display: none;
+}
+
+.backup-description {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}

@@ -73,6 +73,28 @@
           </div>
         </section>
 
+        <section class="section">
+          <h2>Data management</h2>
+
+          <div class="data-actions">
+            <button id="export-backup">Export backup</button>
+            <button id="import-backup">Restore backup</button>
+            <input
+              type="file"
+              id="backup-file"
+              accept=".json,application/json"
+              hidden
+            />
+          </div>
+          <p class="backup-description">
+            Export your complete YouTube archive, including video metadata,
+            viewing history, and personal annotations, as a JSON file. You can
+            restore it whenever needed.
+          </p>
+
+          <p id="backup-status" class="backup-status" aria-live="polite"></p>
+        </section>
+
         <p class="privacy-note">All archive data is stored locally.</p>
       </section>
 

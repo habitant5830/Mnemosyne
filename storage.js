@@ -17,7 +17,9 @@
         let store;
 
         if (!database.objectStoreNames.contains(STORE_NAME)) {
-          store = database.createObjectStore(STORE_NAME, { keyPath: "id" });
+          store = database.createObjectStore(STORE_NAME, {
+            keyPath: "id",
+          });
         } else {
           store = event.target.transaction.objectStore(STORE_NAME);
         }
@@ -59,7 +61,6 @@
     return openDatabase().then((database) => {
       return new Promise((resolve, reject) => {
         const transaction = database.transaction(STORE_NAME, mode);
-
         const store = transaction.objectStore(STORE_NAME);
 
         let result;
@@ -96,11 +97,193 @@
     return runTransaction("readwrite", (store) => store.delete(id));
   }
 
+  function hasValue(value) {
+    if (value === null || value === undefined) return false;
+
+    if (typeof value === "string") {
+      return value.trim().length > 0;
+    }
+
+    if (Array.isArray(value)) {
+      return value.length > 0;
+    }
+
+    if (typeof value === "object") {
+      return Object.keys(value).length > 0;
+    }
+
+    return true;
+  }
+
+  function mergeArrays(current = [], backup = []) {
+    const result = [...current];
+    const existing = new Set(result.map((item) => JSON.stringify(item)));
+
+    for (const item of backup) {
+      const key = JSON.stringify(item);
+
+      if (!existing.has(key)) {
+        result.push(item);
+        existing.add(key);
+      }
+    }
+
+    return result;
+  }
+
+  function earliestDate(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+
+    return new Date(a) <= new Date(b) ? a : b;
+  }
+
+  function latestDate(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+
+    return new Date(a) >= new Date(b) ? a : b;
+  }
+
+  function mergeVideo(existing, backup) {
+    const merged = {
+      ...backup,
+      ...existing,
+    };
+
+    // Fill missing fields without replacing existing information.
+    for (const [key, value] of Object.entries(backup)) {
+      if (!hasValue(existing[key])) {
+        merged[key] = value;
+      }
+    }
+
+    // Merge channel metadata.
+    if (
+      existing.channel &&
+      typeof existing.channel === "object" &&
+      backup.channel &&
+      typeof backup.channel === "object"
+    ) {
+      merged.channel = {
+        ...backup.channel,
+        ...existing.channel,
+      };
+    }
+
+    // Preserve annotations already present in the current archive.
+    const annotationFields = ["notes", "main_argument", "critical_response"];
+
+    for (const field of annotationFields) {
+      merged[field] = hasValue(existing[field])
+        ? existing[field]
+        : (backup[field] ?? "");
+    }
+
+    // Combine lists without duplicating entries.
+    merged.subject = mergeArrays(
+      Array.isArray(existing.subject) ? existing.subject : [],
+      Array.isArray(backup.subject) ? backup.subject : [],
+    );
+
+    merged.further_questions = mergeArrays(
+      Array.isArray(existing.further_questions)
+        ? existing.further_questions
+        : [],
+      Array.isArray(backup.further_questions) ? backup.further_questions : [],
+    );
+
+    // Preserve a meaningful existing status.
+    if (
+      !hasValue(existing.status) ||
+      (existing.status === "to-examine" &&
+        backup.status &&
+        backup.status !== "to-examine")
+    ) {
+      merged.status = backup.status || existing.status || "to-examine";
+    }
+
+    // Avoid inflating visit counts when importing overlapping backups.
+    merged.visit_count = Math.max(
+      Number(existing.visit_count) || 0,
+      Number(backup.visit_count) || 0,
+    );
+
+    merged.first_seen_at = earliestDate(
+      existing.first_seen_at,
+      backup.first_seen_at,
+    );
+
+    merged.last_seen_at = latestDate(
+      existing.last_seen_at,
+      backup.last_seen_at,
+    );
+
+    merged.archived_at = existing.archived_at || backup.archived_at || null;
+
+    return merged;
+  }
+
+  function importVideos(incomingVideos) {
+    return openDatabase().then((database) => {
+      return new Promise((resolve, reject) => {
+        const transaction = database.transaction(STORE_NAME, "readwrite");
+
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.getAll();
+
+        let result = {
+          added: 0,
+          merged: 0,
+        };
+
+        request.onsuccess = () => {
+          try {
+            const existingVideos = new Map(
+              request.result.map((video) => [video.id, video]),
+            );
+
+            for (const backupVideo of incomingVideos) {
+              const existing = existingVideos.get(backupVideo.id);
+
+              if (existing) {
+                existingVideos.set(
+                  backupVideo.id,
+                  mergeVideo(existing, backupVideo),
+                );
+
+                result.merged++;
+              } else {
+                existingVideos.set(backupVideo.id, backupVideo);
+                result.added++;
+              }
+            }
+
+            for (const video of existingVideos.values()) {
+              store.put(video);
+            }
+          } catch (error) {
+            transaction.abort();
+            reject(error);
+          }
+        };
+
+        transaction.oncomplete = () => resolve(result);
+
+        transaction.onerror = () => reject(transaction.error);
+
+        transaction.onabort = () =>
+          reject(transaction.error || new Error("Import transaction aborted"));
+      });
+    });
+  }
+
   globalThis.MnemosyneStorage = {
     openDatabase,
     saveVideo,
     getVideo,
     getAllVideos,
     deleteVideo,
+    importVideos,
   };
 })();
