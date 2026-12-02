@@ -1,8 +1,11 @@
 # Mnemosyne — Source and Build Instructions
 
+## Build Environment
+
+The build was developed and tested on Debian GNU/Linux 13.
+
 ## Requirements
 
-- Operating system: Debian GNU/Linux 13
 - Python 3
 - 7-Zip (`7z`)
 - Bash
