@@ -28,7 +28,8 @@ mkdir -p "dist/${VERSION}"
     ./content.js \
     ./storage.js \
     ./popup \
-    ./icons
+    ./icons \
+    ./LICENSE
 
 7z t "$OUTPUT"
 
