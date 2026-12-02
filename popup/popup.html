@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mnemosyne</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <h1>Mnemosyne</h1>
+          <p>Your personal knowledge archive</p>
+        </div>
+
+        <div class="header-actions">
+          <span id="archive-count">0 videos</span>
+          <button id="theme-toggle" aria-label="Switch theme">☀</button>
+        </div>
+      </header>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="watched">Watched</button>
+        <button class="tab" data-tab="overview">Overview</button>
+      </nav>
+
+      <section id="watched-panel" class="panel">
+        <input
+          type="search"
+          id="search"
+          placeholder="Search your archive..."
+          autocomplete="off"
+        />
+
+        <div id="video-list">
+          <p class="message">Loading archive...</p>
+        </div>
+      </section>
+
+      <section id="overview-panel" class="panel" hidden>
+        <section class="section">
+          <h2>Currently playing</h2>
+
+          <div id="current-page">
+            <p class="message">Checking current page...</p>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2>Archive statistics</h2>
+
+          <div class="stats-grid">
+            <div class="stat">
+              <strong id="stat-videos">—</strong>
+              <span>Unique videos</span>
+            </div>
+
+            <div class="stat">
+              <strong id="stat-visits">—</strong>
+              <span>Total visits</span>
+            </div>
+
+            <div class="stat">
+              <strong id="stat-repeats">—</strong>
+              <span>Repeat visits</span>
+            </div>
+
+            <div class="stat">
+              <strong id="stat-annotated">—</strong>
+              <span>Annotated videos</span>
+            </div>
+          </div>
+        </section>
+
+        <p class="privacy-note">All archive data is stored locally.</p>
+      </section>
+
+      <footer>Mnemosyne · Local YouTube archive</footer>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Mnemosyne",
+  "version": "0.1.0",
+  "description": "A private, local-first archive of your YouTube activity.",
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "mnemosyne@local.invalid"
+    }
+  },
+
+  "action": {
+    "default_popup": "popup/popup.html"
+  },
+
+  "permissions": ["storage", "tabs"],
+
+  "host_permissions": ["https://www.youtube.com/*"],
+
+  "background": {
+    "scripts": ["storage.js", "background.js"]
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
