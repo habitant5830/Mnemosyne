@@ -2,6 +2,9 @@ const videoList = document.getElementById("video-list");
 const searchInput = document.getElementById("search");
 const archiveCount = document.getElementById("archive-count");
 const themeToggle = document.getElementById("theme-toggle");
+const colorSchemeToggle = document.getElementById("color-scheme-toggle");
+const colorSchemePopover = document.getElementById("color-scheme-popover");
+const colorSchemeOptions = document.getElementById("color-scheme-options");
 
 let videos = [];
 
@@ -11,24 +14,105 @@ function getChannelName(channel) {
     : channel?.name || "Unknown channel";
 }
 
-// Theme
+// Theme and colour schemes
+const colorSchemes = [
+  { name: "Ocean", id: "ocean", dark: "#55B6F0", light: "#1769AA" },
+  { name: "Forest", id: "forest", dark: "#62C58A", light: "#237A48" },
+  { name: "Violet", id: "violet", dark: "#B59AF5", light: "#7050B5" },
+  { name: "Rose", id: "rose", dark: "#F08DB0", light: "#B83F70" },
+  { name: "Amber", id: "amber", dark: "#F2B84B", light: "#956000" },
+  { name: "Crimson", id: "crimson", dark: "#F08080", light: "#B83232" },
+  { name: "Teal", id: "teal", dark: "#54C9C0", light: "#167D78" },
+  { name: "Slate", id: "slate", dark: "#A6B6CC", light: "#52657D" },
+];
+
+function renderColorSchemes(theme, selectedScheme) {
+  colorSchemeOptions.replaceChildren();
+
+  colorSchemes.forEach((scheme) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "scheme-option";
+    button.setAttribute("aria-pressed", String(scheme.id === selectedScheme));
+
+    const preview = document.createElement("span");
+    preview.className = "scheme-preview";
+    preview.style.setProperty(
+      "--preview-color",
+      theme === "light" ? scheme.light : scheme.dark,
+    );
+
+    const label = document.createElement("span");
+    label.textContent = scheme.name;
+
+    button.append(preview, label);
+
+    button.addEventListener("click", async () => {
+      document.body.dataset.scheme = scheme.id;
+
+      await browser.storage.local.set({
+        mnemosyne_color_scheme: scheme.id,
+      });
+
+      renderColorSchemes(theme, scheme.id);
+    });
+
+    colorSchemeOptions.append(button);
+  });
+}
+
 async function loadTheme() {
-  const settings = await browser.storage.local.get("mnemosyne_theme");
-  const theme = settings.mnemosyne_theme || "dark";
+  const settings = await browser.storage.local.get([
+    "mnemosyne_theme",
+    "mnemosyne_color_scheme",
+  ]);
+
+  const theme = settings.mnemosyne_theme || "light";
+  const scheme = settings.mnemosyne_color_scheme || "ocean";
 
   document.body.classList.toggle("light", theme === "light");
+  document.body.dataset.scheme = scheme;
+
   themeToggle.textContent = theme === "light" ? "☾" : "☀";
+
+  renderColorSchemes(theme, scheme);
 }
 
 themeToggle.addEventListener("click", async () => {
   const light = document.body.classList.toggle("light");
   const theme = light ? "light" : "dark";
+  const scheme = document.body.dataset.scheme || "ocean";
 
   themeToggle.textContent = light ? "☾" : "☀";
 
   await browser.storage.local.set({
     mnemosyne_theme: theme,
   });
+
+  renderColorSchemes(theme, scheme);
+});
+
+colorSchemeToggle.addEventListener("click", () => {
+  const isHidden = colorSchemePopover.hidden;
+  colorSchemePopover.hidden = !isHidden;
+  colorSchemeToggle.setAttribute("aria-expanded", String(isHidden));
+});
+
+document.addEventListener("click", (event) => {
+  if (
+    !colorSchemePopover.contains(event.target) &&
+    !colorSchemeToggle.contains(event.target)
+  ) {
+    colorSchemePopover.hidden = true;
+    colorSchemeToggle.setAttribute("aria-expanded", "false");
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    colorSchemePopover.hidden = true;
+    colorSchemeToggle.setAttribute("aria-expanded", "false");
+  }
 });
 
 // Tabs

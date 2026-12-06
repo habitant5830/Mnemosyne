@@ -16,12 +16,19 @@
 
         <div class="header-actions">
           <span id="archive-count">0 videos</span>
+          <button id="color-scheme-toggle" aria-label="Choose colour scheme">
+            ◉
+          </button>
           <button id="theme-toggle" aria-label="Switch theme">☀</button>
+        </div>
+        <div id="color-scheme-popover" hidden>
+          <h2>Colour scheme</h2>
+          <div id="color-scheme-options"></div>
         </div>
       </header>
 
       <nav class="tabs">
-        <button class="tab active" data-tab="watched">Watched</button>
+        <button class="tab active" data-tab="watched">Watch History</button>
         <button class="tab" data-tab="overview">Overview</button>
       </nav>
 
@@ -77,8 +84,8 @@
           <h2>Data management</h2>
 
           <div class="data-actions">
-            <button id="export-backup">Export backup</button>
-            <button id="import-backup">Restore backup</button>
+            <button id="export-backup">Backup Data (JSON)</button>
+            <button id="import-backup">Restore backup (JSON)</button>
             <input
               type="file"
               id="backup-file"
@@ -88,14 +95,14 @@
           </div>
           <p class="backup-description">
             Export your complete YouTube archive, including video metadata,
-            viewing history, and personal annotations, as a JSON file. You can
-            restore it whenever needed.
+            viewing history, and personal annotations. You can restore it
+            whenever needed.
           </p>
 
           <p id="backup-status" class="backup-status" aria-live="polite"></p>
         </section>
 
-        <p class="privacy-note">All archive data is stored locally.</p>
+        <p class="privacy-note">All data is stored locally on your browser.</p>
       </section>
 
       <footer>Mnemosyne · Local YouTube archive</footer>
