@@ -29,6 +29,7 @@
 
       <nav class="tabs">
         <button class="tab active" data-tab="watched">Watch History</button>
+        <button class="tab" data-tab="subscriptions">Subscriptions</button>
         <button class="tab" data-tab="overview">Overview</button>
       </nav>
 
@@ -43,6 +44,63 @@
         <div id="video-list">
           <p class="message">Loading archive...</p>
         </div>
+      </section>
+
+      <section id="subscriptions-panel" class="panel" hidden>
+        <section class="section">
+          <h2>Subscribe to a channel</h2>
+
+          <div id="current-channel" aria-live="polite">
+            <p class="message">Checking currently playing video...</p>
+          </div>
+
+          <div class="manual-subscribe">
+            <input
+              type="text"
+              id="channel-input"
+              placeholder="Channel ID, handle, or URL..."
+              autocomplete="off"
+            />
+            <button id="add-channel">Add</button>
+          </div>
+
+          <div class="subscription-backup">
+            <button id="export-subscriptions">Export JSON</button>
+            <button id="import-subscriptions">Import JSON</button>
+            <button id="export-subscriptions-csv">Export CSV</button>
+            <button id="import-subscriptions-csv">Import CSV</button>
+
+            <input
+              type="file"
+              id="import-subscriptions-csv-file"
+              accept=".csv,text/csv"
+              hidden
+            />
+
+            <input
+              type="file"
+              id="import-subscriptions-file"
+              accept=".json,application/json"
+              hidden
+            />
+          </div>
+        </section>
+
+        <section class="section">
+          <details id="channel-list-section">
+            <summary>My channels</summary>
+            <div id="channel-list">
+              <p class="message">Loading channels...</p>
+            </div>
+          </details>
+        </section>
+
+        <section class="section">
+          <h2>Recent uploads</h2>
+          <div id="subscription-feed" aria-live="polite">
+            <p class="message">Loading recent uploads...</p>
+          </div>
+        </section>
       </section>
 
       <section id="overview-panel" class="panel" hidden>
@@ -81,7 +139,7 @@
         </section>
 
         <section class="section">
-          <h2>Data management</h2>
+          <h2>Manage your data</h2>
 
           <div class="data-actions">
             <button id="export-backup">Backup Data (JSON)</button>
@@ -94,15 +152,16 @@
             />
           </div>
           <p class="backup-description">
-            Export your complete YouTube archive, including video metadata,
-            viewing history, and personal annotations. You can restore it
-            whenever needed.
+            Export or restore your YouTube archive and manage your channel
+            subscription backups.
           </p>
 
           <p id="backup-status" class="backup-status" aria-live="polite"></p>
         </section>
 
-        <p class="privacy-note">All data is stored locally on your browser.</p>
+        <p class="privacy-note">
+          Your archive and subscriptions are stored locally in your browser.
+        </p>
       </section>
 
       <footer>Mnemosyne · Local YouTube archive</footer>

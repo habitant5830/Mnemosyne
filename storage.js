@@ -1,6 +1,6 @@
 (() => {
   const DB_NAME = "MnemosyneDB";
-  const DB_VERSION = 2;
+  const DB_VERSION = 4;
   const STORE_NAME = "videos";
 
   let dbPromise = null;
@@ -35,6 +35,12 @@
         if (!store.indexNames.contains("archived_at")) {
           store.createIndex("archived_at", "archived_at");
         }
+
+        if (!database.objectStoreNames.contains("channels")) {
+          database.createObjectStore("channels", {
+            keyPath: "id",
+          });
+        }
       };
 
       request.onsuccess = () => {
@@ -57,12 +63,11 @@
     return dbPromise;
   }
 
-  function runTransaction(mode, operation) {
+  function runTransaction(storeName, mode, operation) {
     return openDatabase().then((database) => {
       return new Promise((resolve, reject) => {
-        const transaction = database.transaction(STORE_NAME, mode);
-        const store = transaction.objectStore(STORE_NAME);
-
+        const transaction = database.transaction(storeName, mode);
+        const store = transaction.objectStore(storeName);
         let result;
 
         try {
@@ -74,7 +79,8 @@
         }
 
         transaction.oncomplete = () => resolve(result?.result);
-        transaction.onerror = () => reject(transaction.error);
+        transaction.onerror = () =>
+          reject(transaction.error || new Error("Transaction failed"));
         transaction.onabort = () =>
           reject(transaction.error || new Error("Transaction aborted"));
       });
@@ -82,19 +88,19 @@
   }
 
   function saveVideo(video) {
-    return runTransaction("readwrite", (store) => store.put(video));
+    return runTransaction(STORE_NAME, "readwrite", (store) => store.put(video));
   }
 
   function getVideo(id) {
-    return runTransaction("readonly", (store) => store.get(id));
+    return runTransaction(STORE_NAME, "readonly", (store) => store.get(id));
   }
 
   function getAllVideos() {
-    return runTransaction("readonly", (store) => store.getAll());
+    return runTransaction(STORE_NAME, "readonly", (store) => store.getAll());
   }
 
   function deleteVideo(id) {
-    return runTransaction("readwrite", (store) => store.delete(id));
+    return runTransaction(STORE_NAME, "readwrite", (store) => store.delete(id));
   }
 
   function hasValue(value) {
@@ -264,7 +270,6 @@
             }
           } catch (error) {
             transaction.abort();
-            reject(error);
           }
         };
 
@@ -278,6 +283,24 @@
     });
   }
 
+  function saveChannel(channel) {
+    return runTransaction("channels", "readwrite", (store) =>
+      store.put(channel),
+    );
+  }
+
+  function getChannel(id) {
+    return runTransaction("channels", "readonly", (store) => store.get(id));
+  }
+
+  function getAllChannels() {
+    return runTransaction("channels", "readonly", (store) => store.getAll());
+  }
+
+  function deleteChannel(id) {
+    return runTransaction("channels", "readwrite", (store) => store.delete(id));
+  }
+
   globalThis.MnemosyneStorage = {
     openDatabase,
     saveVideo,
@@ -285,5 +308,9 @@
     getAllVideos,
     deleteVideo,
     importVideos,
+    saveChannel,
+    getChannel,
+    getAllChannels,
+    deleteChannel,
   };
 })();

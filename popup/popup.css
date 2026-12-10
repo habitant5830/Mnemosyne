@@ -433,10 +433,9 @@ button:hover {
   display: flex;
   gap: 12px;
   padding: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--accent-border);
   border-radius: 5px;
   background: var(--accent-soft);
-  border-color: var(--accent-border);
 }
 
 .current-card .thumbnail {
@@ -487,7 +486,6 @@ button:hover {
 }
 
 .stat span {
-  color: var(--muted);
   font-size: 11px;
   color: var(--accent);
 }
@@ -547,4 +545,149 @@ input:focus-visible {
 
 .scheme-option:focus-visible {
   outline-offset: 3px;
+}
+
+/* Subscriptions */
+
+.manual-subscribe {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.manual-subscribe input {
+  flex: 1;
+  min-width: 0;
+}
+
+.manual-subscribe input {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  outline: none;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.manual-subscribe input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.channel-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.channel-item span {
+  overflow-wrap: anywhere;
+}
+
+.subscription-video {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.subscription-video > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.subscription-video img {
+  width: 120px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.subscription-video a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.subscription-video a:hover {
+  color: var(--accent);
+}
+
+.subscription-video p,
+.subscription-video small {
+  color: var(--muted);
+  margin: 5px 0 0;
+  font-size: 12px;
+}
+
+#channel-list-section summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+
+#current-channel > button {
+  margin-top: 10px;
+  padding: 9px 12px;
+  width: 100%;
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+#current-channel > button:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+#current-channel > button:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.subscription-backup {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.subscription-backup button {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.subscription-backup button:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.subscription-backup button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 320px) {
+  .subscription-backup {
+    flex-direction: column;
+  }
 }

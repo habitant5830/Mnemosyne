@@ -5,14 +5,314 @@ const themeToggle = document.getElementById("theme-toggle");
 const colorSchemeToggle = document.getElementById("color-scheme-toggle");
 const colorSchemePopover = document.getElementById("color-scheme-popover");
 const colorSchemeOptions = document.getElementById("color-scheme-options");
+const currentChannel = document.getElementById("current-channel");
+const channelInput = document.getElementById("channel-input");
+const addChannelButton = document.getElementById("add-channel");
+const channelList = document.getElementById("channel-list");
+const subscriptionFeed = document.getElementById("subscription-feed");
+const exportSubscriptionsButton = document.getElementById(
+  "export-subscriptions",
+);
+const importSubscriptionsButton = document.getElementById(
+  "import-subscriptions",
+);
+const exportSubscriptionsCsvButton = document.getElementById(
+  "export-subscriptions-csv",
+);
+const importSubscriptionsCsvButton = document.getElementById(
+  "import-subscriptions-csv",
+);
 
 let videos = [];
+let channels = [];
+let currentPlayingVideo = null;
 
 function getChannelName(channel) {
   return typeof channel === "string"
     ? channel
     : channel?.name || "Unknown channel";
 }
+
+async function loadSubscriptions() {
+  currentChannel.replaceChildren();
+  channelList.replaceChildren();
+
+  try {
+    const dashboard = await browser.runtime.sendMessage({
+      type: "GET_DASHBOARD",
+    });
+
+    if (!dashboard?.success) {
+      throw new Error(`Dashboard: ${dashboard?.error || "Request failed"}`);
+    }
+
+    currentPlayingVideo = dashboard.currentPlayingVideo;
+
+    const response = await browser.runtime.sendMessage({
+      type: "GET_CHANNELS",
+    });
+
+    if (!response?.success) {
+      throw new Error(`Channels: ${response?.error || "Request failed"}`);
+    }
+
+    channels = response.channels || [];
+
+    renderCurrentChannel(currentPlayingVideo);
+    renderChannelList();
+
+    await loadSubscriptionFeed();
+  } catch (error) {
+    showMessage(currentChannel, error.message);
+  }
+}
+
+async function loadSubscriptionFeed() {
+  subscriptionFeed.replaceChildren();
+
+  showMessage(subscriptionFeed, "Loading recent uploads...");
+
+  try {
+    const response = await browser.runtime.sendMessage({
+      type: "GET_SUBSCRIPTION_FEED",
+    });
+
+    if (!response?.success) {
+      throw new Error(response?.error || "Could not load feed.");
+    }
+
+    subscriptionFeed.replaceChildren();
+
+    if (!response.videos.length) {
+      showMessage(
+        subscriptionFeed,
+        "No uploads found from your channels in the last 5 days.",
+      );
+      return;
+    }
+
+    response.videos.forEach((video) => {
+      const item = document.createElement("div");
+      item.className = "subscription-video";
+
+      const thumbnail = document.createElement("img");
+      thumbnail.src = video.thumbnail;
+      thumbnail.alt = "";
+      thumbnail.loading = "lazy";
+
+      const details = document.createElement("div");
+
+      const title = document.createElement("a");
+      title.href = video.url;
+      title.textContent = video.title;
+      title.target = "_blank";
+      title.rel = "noopener noreferrer";
+
+      const channel = document.createElement("p");
+      channel.textContent = video.channel.name;
+
+      const date = document.createElement("small");
+      date.textContent = new Date(video.published_at).toLocaleDateString();
+
+      details.append(title, channel, date);
+      item.append(thumbnail, details);
+      subscriptionFeed.append(item);
+    });
+  } catch (error) {
+    showMessage(subscriptionFeed, `Feed error: ${error.message}`);
+  }
+}
+
+function renderCurrentChannel(video) {
+  currentChannel.replaceChildren();
+
+  const channel = video?.channel;
+
+  if (!channel?.id) {
+    showMessage(
+      currentChannel,
+      "No playing video with a valid channel ID detected.",
+    );
+    return;
+  }
+
+  const card = document.createElement("div");
+  card.className = "current-card";
+
+  if (video.id) {
+    const thumbnail = document.createElement("img");
+    thumbnail.className = "thumbnail";
+    thumbnail.src =
+      video.thumbnail ||
+      `https://i.ytimg.com/vi/${encodeURIComponent(video.id)}/hqdefault.jpg`;
+    thumbnail.alt = "";
+    thumbnail.loading = "lazy";
+    card.append(thumbnail);
+  }
+
+  const info = document.createElement("div");
+  info.className = "current-info";
+
+  const title = document.createElement("p");
+  title.className = "current-title";
+  title.textContent = video.title || "Untitled video";
+
+  const channelName = document.createElement("p");
+  channelName.className = "current-channel";
+  channelName.textContent = getChannelName(channel);
+
+  info.append(title, channelName);
+  card.append(info);
+
+  const isSubscribed = channels.some((item) => item.id === channel.id);
+
+  const button = document.createElement("button");
+  button.textContent = isSubscribed ? "Already subscribed" : "Subscribe";
+  button.disabled = isSubscribed;
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "Subscribing...";
+
+    try {
+      const savedChannel = {
+        id: channel.id,
+        name: channel.name || "Unknown channel",
+        url: channel.url || `https://www.youtube.com/channel/${channel.id}`,
+        subscribed_at: new Date().toISOString(),
+      };
+
+      const result = await browser.runtime.sendMessage({
+        type: "SAVE_CHANNEL",
+        channel: savedChannel,
+      });
+
+      if (!result?.success) {
+        throw new Error(result?.error || "Subscription failed.");
+      }
+
+      channels.push(savedChannel);
+
+      renderCurrentChannel(video);
+      renderChannelList();
+      await loadSubscriptionFeed();
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "Subscribe";
+      showMessage(currentChannel, error.message);
+    }
+  });
+
+  currentChannel.append(card, button);
+}
+
+function renderChannelList() {
+  channelList.replaceChildren();
+
+  if (!channels.length) {
+    showMessage(channelList, "You haven't subscribed to any channels yet.");
+    return;
+  }
+
+  channels.forEach((channel) => {
+    const item = document.createElement("div");
+    item.className = "channel-item";
+
+    const name = document.createElement("span");
+    name.textContent = channel.name || "Unknown channel";
+
+    const removeButton = document.createElement("button");
+    removeButton.textContent = "Remove";
+    removeButton.title = "Remove subscription";
+
+    removeButton.addEventListener("click", async () => {
+      const result = await browser.runtime.sendMessage({
+        type: "DELETE_CHANNEL",
+        id: channel.id,
+      });
+
+      if (!result?.success) return;
+
+      channels = channels.filter((item) => item.id !== channel.id);
+
+      renderChannelList();
+      renderCurrentChannel(currentPlayingVideo);
+      await loadSubscriptionFeed();
+    });
+
+    item.append(name, removeButton);
+    channelList.append(item);
+  });
+}
+
+async function addManualChannel() {
+  const input = channelInput.value.trim();
+
+  if (!input) {
+    showMessage(channelList, "Enter a channel ID, handle, or URL.");
+    return;
+  }
+
+  addChannelButton.disabled = true;
+
+  try {
+    const resolved = await browser.runtime.sendMessage({
+      type: "RESOLVE_CHANNEL",
+      input,
+    });
+
+    if (!resolved?.success) {
+      throw new Error(resolved?.error || "Could not resolve channel.");
+    }
+
+    const channel = resolved.channel;
+
+    if (channels.some((item) => item.id === channel.id)) {
+      throw new Error("You're already subscribed to this channel.");
+    }
+
+    const saved = await browser.runtime.sendMessage({
+      type: "SAVE_CHANNEL",
+      channel: {
+        ...channel,
+        subscribed_at: new Date().toISOString(),
+      },
+    });
+
+    if (!saved?.success) {
+      throw new Error(saved?.error || "Could not save subscription.");
+    }
+
+    channels.push({
+      ...channel,
+      subscribed_at: new Date().toISOString(),
+    });
+
+    channelInput.value = "";
+    renderChannelList();
+    await loadSubscriptionFeed();
+  } catch (error) {
+    showMessage(channelList, error.message);
+  } finally {
+    addChannelButton.disabled = false;
+  }
+}
+
+addChannelButton.addEventListener("click", addManualChannel);
+
+function openSubscriptionBackup() {
+  browser.tabs.create({
+    url: browser.runtime.getURL("subscriptions.html"),
+  });
+}
+
+exportSubscriptionsButton.addEventListener("click", openSubscriptionBackup);
+
+importSubscriptionsButton.addEventListener("click", openSubscriptionBackup);
+
+exportSubscriptionsCsvButton.addEventListener("click", openSubscriptionBackup);
+
+importSubscriptionsCsvButton.addEventListener("click", openSubscriptionBackup);
 
 // Theme and colour schemes
 const colorSchemes = [
@@ -129,6 +429,10 @@ document.querySelectorAll(".tab").forEach((button) => {
     document.getElementById("overview-panel").hidden = selected !== "overview";
 
     if (selected === "overview") loadOverview();
+    if (selected === "subscriptions") loadSubscriptions();
+
+    document.getElementById("subscriptions-panel").hidden =
+      selected !== "subscriptions";
   });
 });
 
@@ -319,92 +623,15 @@ searchInput.addEventListener("input", renderVideos);
 loadTheme();
 loadArchive();
 
-// Backup and restore
+// Data management
 const exportButton = document.getElementById("export-backup");
 const importButton = document.getElementById("import-backup");
-const backupFile = document.getElementById("backup-file");
-const backupStatus = document.getElementById("backup-status");
 
-function setBackupStatus(message) {
-  backupStatus.textContent = message;
+function openDataManagement() {
+  browser.tabs.create({
+    url: browser.runtime.getURL("subscriptions.html"),
+  });
 }
 
-exportButton.addEventListener("click", async () => {
-  exportButton.disabled = true;
-  setBackupStatus("Preparing backup...");
-
-  try {
-    const response = await browser.runtime.sendMessage({
-      type: "EXPORT_BACKUP",
-    });
-
-    if (!response?.success) {
-      throw new Error(response?.error || "Export failed");
-    }
-
-    const backup = response.backup;
-
-    const blob = new Blob([JSON.stringify(backup, null, 2)], {
-      type: "application/json",
-    });
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    const date = new Date().toISOString().slice(0, 10);
-
-    link.href = url;
-    link.download = `mnemosyne-backup-${date}.json`;
-
-    document.body.append(link);
-    link.click();
-    link.remove();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-    setBackupStatus(`Backup exported: ${backup.videos.length} videos.`);
-  } catch (error) {
-    setBackupStatus(`Export failed: ${error.message}`);
-  } finally {
-    exportButton.disabled = false;
-  }
-});
-
-importButton.addEventListener("click", () => {
-  backupFile.click();
-});
-
-backupFile.addEventListener("change", async () => {
-  const file = backupFile.files[0];
-
-  if (!file) return;
-
-  importButton.disabled = true;
-  setBackupStatus("Validating backup...");
-
-  try {
-    const text = await file.text();
-    const backup = JSON.parse(text);
-
-    const response = await browser.runtime.sendMessage({
-      type: "IMPORT_BACKUP",
-      backup,
-    });
-
-    if (!response?.success) {
-      throw new Error(response?.error || "Restore failed");
-    }
-
-    setBackupStatus(
-      `Restore complete: ${response.added} added, ${response.merged} merged.`,
-    );
-
-    await loadArchive();
-    await loadOverview();
-  } catch (error) {
-    setBackupStatus(`Restore failed: ${error.message}`);
-  } finally {
-    importButton.disabled = false;
-    backupFile.value = "";
-  }
-});
+exportButton.addEventListener("click", openDataManagement);
+importButton.addEventListener("click", openDataManagement);

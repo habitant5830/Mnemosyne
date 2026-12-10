@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subscription Backup · Mnemosyne</title>
+    <link rel="stylesheet" href="subscriptions.css" />
+    <script src="subscriptions.js" defer></script>
+  </head>
+
+  <body>
+    <main class="backup-page">
+      <header class="backup-header">
+        <h1>Mnemosyne</h1>
+        <p>Data Management</p>
+      </header>
+
+      <div class="backup-content">
+        <p class="page-description">
+          Manage your local archive and channel subscriptions. Export your data
+          for safekeeping or restore it whenever needed.
+        </p>
+        <section class="backup-section">
+          <div class="section-heading">
+            <h2>YouTube Archive</h2>
+            <p>
+              Back up or restore your complete watch history and personal
+              annotations.
+            </p>
+          </div>
+
+          <div class="backup-actions">
+            <button id="export-archive" class="backup-card">
+              <span class="card-icon">↓</span>
+              <span class="card-title">Export Archive</span>
+              <span class="card-description">Complete JSON backup</span>
+            </button>
+
+            <button id="import-archive" class="backup-card">
+              <span class="card-icon">↑</span>
+              <span class="card-title">Restore Archive</span>
+              <span class="card-description">Import a JSON backup</span>
+            </button>
+          </div>
+
+          <input
+            type="file"
+            id="archive-file"
+            accept=".json,application/json"
+            hidden
+          />
+        </section>
+
+        <section class="backup-section">
+          <div class="section-heading">
+            <h2>Export Subscriptions</h2>
+            <p>Save your channel list in JSON or CSV format.</p>
+          </div>
+
+          <div class="backup-actions">
+            <button id="export-json" class="backup-card">
+              <span class="card-icon">↓</span>
+              <span class="card-title">Export JSON</span>
+              <span class="card-description">Complete backup</span>
+            </button>
+
+            <button id="export-csv" class="backup-card">
+              <span class="card-icon">↓</span>
+              <span class="card-title">Export CSV</span>
+              <span class="card-description">Spreadsheet format</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="backup-section">
+          <div class="section-heading">
+            <h2>Import Subscriptions</h2>
+            <p>Restore channels from a previously exported JSON or CSV file.</p>
+          </div>
+
+          <div class="backup-actions">
+            <button id="import-json" class="backup-card">
+              <span class="card-icon">↑</span>
+              <span class="card-title">Import JSON</span>
+              <span class="card-description">Restore from JSON</span>
+            </button>
+
+            <button id="import-csv" class="backup-card">
+              <span class="card-icon">↑</span>
+              <span class="card-title">Import CSV</span>
+              <span class="card-description">Restore from CSV</span>
+            </button>
+          </div>
+
+          <input
+            type="file"
+            id="json-file"
+            accept=".json,application/json"
+            hidden
+          />
+
+          <input type="file" id="csv-file" accept=".csv,text/csv" hidden />
+        </section>
+
+        <p
+          id="status-message"
+          class="status-message"
+          role="status"
+          aria-live="polite"
+        >
+          Ready.
+        </p>
+      </div>
+
+      <footer class="backup-footer">
+        <span>© Mnemosyne</span>
+        <span>Private by design.</span>
+      </footer>
+    </main>
+  </body>
+</html>

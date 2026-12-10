@@ -50,7 +50,16 @@ function getChannelData() {
   const channelName =
     channelLink.innerText?.trim() || channelLink.textContent?.trim() || "";
 
-  const channelId = channelUrl.pathname.match(/\/channel\/([^/]+)/)?.[1] || "";
+  const channelId =
+    channelUrl.pathname.match(/\/channel\/(UC[\w-]{22})/)?.[1] ||
+    document.querySelector('meta[itemprop="channelId"]')?.content ||
+    document
+      .querySelector('meta[property="og:url"]')
+      ?.content.match(/\/channel\/(UC[\w-]{22})/)?.[1] ||
+    document
+      .querySelector('link[itemprop="url"]')
+      ?.href.match(/\/channel\/(UC[\w-]{22})/)?.[1] ||
+    "";
 
   return {
     name: channelName,
@@ -137,8 +146,13 @@ async function saveVideo(video) {
           ...video,
 
           // Preserve previously saved channel data if extraction is empty.
-          channel: video.channel.name ? video.channel : existing.channel,
-
+          channel: {
+            ...existing.channel,
+            ...video.channel,
+            id: video.channel.id || existing.channel?.id || "",
+            name: video.channel.name || existing.channel?.name || "",
+            url: video.channel.url || existing.channel?.url || "",
+          },
           thumbnail: video.thumbnail || existing.thumbnail,
 
           archived_at: existing.archived_at || now,
@@ -172,8 +186,10 @@ async function saveVideo(video) {
     }
 
     console.info("[Mnemosyne] Saved:", video.id, video.title);
+    return true;
   } catch (error) {
     console.error("[Mnemosyne] Could not save video:", error);
+    return false;
   }
 }
 
@@ -188,9 +204,9 @@ async function handleNavigation() {
 
   if (!video || token !== navigationToken) return;
 
-  await saveVideo(video);
+  const saved = await saveVideo(video);
 
-  if (token === navigationToken) {
+  if (saved && token === navigationToken) {
     lastSavedVideoId = videoId;
   }
 }

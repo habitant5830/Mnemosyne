@@ -21,6 +21,151 @@ async function migrateLegacyArchive() {
   console.info("[Mnemosyne] Legacy archive migrated.");
 }
 
+async function resolveChannel(input) {
+  const value = input.trim();
+
+  if (!value) {
+    throw new Error("Enter a channel ID, handle, or URL.");
+  }
+
+  // A channel ID can be used directly.
+  if (/^UC[\w-]{22}$/.test(value)) {
+    return {
+      id: value,
+      name: value,
+      url: `https://www.youtube.com/channel/${value}`,
+    };
+  }
+
+  let url;
+
+  try {
+    url = new URL(
+      value.startsWith("@") ? `https://www.youtube.com/${value}` : value,
+    );
+  } catch {
+    throw new Error("Enter a valid YouTube channel URL or handle.");
+  }
+
+  if (
+    !["www.youtube.com", "youtube.com", "m.youtube.com"].includes(url.hostname)
+  ) {
+    throw new Error("Only YouTube channel URLs are supported.");
+  }
+
+  const channelId = url.pathname.match(/^\/channel\/(UC[\w-]{22})\/?$/)?.[1];
+
+  if (channelId) {
+    return {
+      id: channelId,
+      name: channelId,
+      url: `https://www.youtube.com/channel/${channelId}`,
+    };
+  }
+
+  if (!url.pathname.startsWith("/@")) {
+    throw new Error("Use a channel ID, channel URL, or @handle.");
+  }
+
+  const response = await fetch(url.href);
+
+  if (!response.ok) {
+    throw new Error("Could not retrieve that YouTube channel.");
+  }
+
+  const html = await response.text();
+
+  const id =
+    html.match(/<meta itemprop="channelId" content="(UC[\w-]+)"/)?.[1] ||
+    html.match(/"externalId":"(UC[\w-]+)"/)?.[1];
+
+  if (!id) {
+    throw new Error("Could not resolve the channel ID for that handle.");
+  }
+
+  return {
+    id,
+    name: url.pathname.slice(1),
+    url: `https://www.youtube.com/channel/${id}`,
+  };
+}
+
+async function fetchSubscriptionFeed(channels) {
+  const cutoff = Date.now() - 5 * 24 * 60 * 60 * 1000;
+
+  const results = await Promise.allSettled(
+    channels.map(async (channel) => {
+      const url = new URL("https://www.youtube.com/feeds/videos.xml");
+      url.searchParams.set("channel_id", channel.id);
+
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`Feed unavailable for ${channel.name}`);
+      }
+
+      const xml = new DOMParser().parseFromString(
+        await response.text(),
+        "application/xml",
+      );
+
+      if (xml.querySelector("parsererror")) {
+        throw new Error("Invalid RSS feed.");
+      }
+
+      return [...xml.getElementsByTagName("entry")]
+        .map((entry) => {
+          const videoId = entry.getElementsByTagNameNS(
+            "http://www.youtube.com/xml/schemas/2015",
+            "videoId",
+          )[0]?.textContent;
+
+          const title = entry.getElementsByTagName("title")[0]?.textContent;
+          const publishedAt =
+            entry.getElementsByTagName("published")[0]?.textContent;
+
+          if (!videoId || !title || !publishedAt) return null;
+
+          const publishedTime = new Date(publishedAt).getTime();
+
+          if (
+            !Number.isFinite(publishedTime) ||
+            publishedTime < cutoff ||
+            publishedTime > Date.now()
+          ) {
+            return null;
+          }
+
+          return {
+            id: videoId,
+            title,
+            url: `https://www.youtube.com/watch?v=${videoId}`,
+            channel: {
+              id: channel.id,
+              name: channel.name,
+              url: channel.url,
+            },
+            thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
+            published_at: publishedAt,
+          };
+        })
+        .filter(Boolean);
+    }),
+  );
+
+  const videos = results
+    .filter((result) => result.status === "fulfilled")
+    .flatMap((result) => result.value);
+
+  const uniqueVideos = [
+    ...new Map(videos.map((video) => [video.id, video])).values(),
+  ];
+
+  return uniqueVideos.sort(
+    (a, b) => new Date(b.published_at) - new Date(a.published_at),
+  );
+}
+
 // Handle requests from other extension scripts.
 browser.runtime.onMessage.addListener(async (message) => {
   try {
@@ -99,6 +244,67 @@ browser.runtime.onMessage.addListener(async (message) => {
       case "DELETE_VIDEO":
         await MnemosyneStorage.deleteVideo(message.id);
         return { success: true };
+
+      case "SAVE_CHANNEL":
+        await MnemosyneStorage.saveChannel(message.channel);
+        return { success: true };
+
+      case "GET_CHANNELS":
+        return {
+          success: true,
+          channels: await MnemosyneStorage.getAllChannels(),
+        };
+
+      case "DELETE_CHANNEL":
+        await MnemosyneStorage.deleteChannel(message.id);
+        return { success: true };
+
+      case "EXPORT_CHANNELS":
+        return {
+          success: true,
+          channels: await MnemosyneStorage.getAllChannels(),
+        };
+
+      case "IMPORT_CHANNELS": {
+        const importedChannels = message.channels;
+
+        if (!Array.isArray(importedChannels)) {
+          return {
+            success: false,
+            error: "Invalid subscription backup format.",
+          };
+        }
+
+        let imported = 0;
+
+        for (const channel of importedChannels) {
+          if (
+            !channel ||
+            typeof channel.id !== "string" ||
+            !/^UC[\w-]{22}$/.test(channel.id)
+          ) {
+            continue;
+          }
+
+          const existing = await MnemosyneStorage.getChannel(channel.id);
+
+          if (existing) continue;
+
+          await MnemosyneStorage.saveChannel({
+            id: channel.id,
+            name: String(channel.name || "Unknown channel"),
+            url: `https://www.youtube.com/channel/${channel.id}`,
+            subscribed_at: channel.subscribed_at || new Date().toISOString(),
+          });
+
+          imported++;
+        }
+
+        return {
+          success: true,
+          imported,
+        };
+      }
 
       case "GET_DIAGNOSTICS": {
         const database = await MnemosyneStorage.openDatabase();
@@ -189,12 +395,39 @@ browser.runtime.onMessage.addListener(async (message) => {
         return {
           success: true,
           playingVideos,
+          currentPlayingVideo: playingVideos[0]
+            ? {
+                ...playingVideos[0],
+                channel: {
+                  ...playingVideos[0].channel,
+                  ...(await resolveChannel(playingVideos[0].channel.url).catch(
+                    () => ({}),
+                  )),
+                },
+              }
+            : null,
           stats: {
             uniqueVideos: videos.length,
             totalVisits,
             repeatVisits,
             annotatedVideos,
           },
+        };
+      }
+
+      case "RESOLVE_CHANNEL":
+        return {
+          success: true,
+          channel: await resolveChannel(message.input),
+        };
+
+      case "GET_SUBSCRIPTION_FEED": {
+        const channels = await MnemosyneStorage.getAllChannels();
+        const feed = await fetchSubscriptionFeed(channels);
+
+        return {
+          success: true,
+          videos: feed,
         };
       }
 

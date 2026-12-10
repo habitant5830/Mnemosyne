@@ -1,0 +1,331 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #171717;
+  --surface: #222;
+  --border: #383838;
+  --text: #e5e5e5;
+  --muted: #888;
+  --hover: #303030;
+  --accent: #55b6f0;
+  --accent-hover: #3598d5;
+  --accent-soft: #20394b;
+  --accent-border: #376b8b;
+  --accent-text: #102a3a;
+}
+
+body.light {
+  color-scheme: light;
+  --background: #f5f5f5;
+  --surface: #fff;
+  --border: #ddd;
+  --text: #222;
+  --muted: #666;
+  --hover: #eaeaea;
+}
+
+body[data-scheme="ocean"] {
+  --accent: #55b6f0;
+  --accent-hover: #3598d5;
+  --accent-soft: #20394b;
+  --accent-border: #376b8b;
+  --accent-text: #102a3a;
+}
+
+body[data-scheme="forest"] {
+  --accent: #62c58a;
+  --accent-hover: #43a96c;
+  --accent-soft: #263d33;
+  --accent-border: #477a5b;
+  --accent-text: #17251c;
+}
+
+body[data-scheme="violet"] {
+  --accent: #b59af5;
+  --accent-hover: #9575db;
+  --accent-soft: #352c4b;
+  --accent-border: #65518d;
+  --accent-text: #261b40;
+}
+
+body[data-scheme="rose"] {
+  --accent: #f08db0;
+  --accent-hover: #d96f96;
+  --accent-soft: #482c39;
+  --accent-border: #87506a;
+  --accent-text: #351a27;
+}
+
+body[data-scheme="amber"] {
+  --accent: #f2b84b;
+  --accent-hover: #d69a30;
+  --accent-soft: #453922;
+  --accent-border: #80642f;
+  --accent-text: #33240a;
+}
+
+body[data-scheme="crimson"] {
+  --accent: #f08080;
+  --accent-hover: #d65d65;
+  --accent-soft: #472c30;
+  --accent-border: #875057;
+  --accent-text: #35191c;
+}
+
+body[data-scheme="teal"] {
+  --accent: #54c9c0;
+  --accent-hover: #35a9a0;
+  --accent-soft: #233d3c;
+  --accent-border: #417b77;
+  --accent-text: #102b29;
+}
+
+body[data-scheme="slate"] {
+  --accent: #a6b6cc;
+  --accent-hover: #879bb5;
+  --accent-soft: #303946;
+  --accent-border: #586a82;
+  --accent-text: #202b39;
+}
+
+body.light[data-scheme="ocean"] {
+  --accent: #1769aa;
+  --accent-hover: #10558d;
+  --accent-soft: #e5f2fc;
+  --accent-border: #a9cde9;
+  --accent-text: #fff;
+}
+
+body.light[data-scheme="forest"] {
+  --accent: #237a48;
+  --accent-hover: #195f37;
+  --accent-soft: #e7f5eb;
+  --accent-border: #acd5b8;
+  --accent-text: #fff;
+}
+
+body.light[data-scheme="violet"] {
+  --accent: #7050b5;
+  --accent-hover: #593b98;
+  --accent-soft: #f0ebfa;
+  --accent-border: #c9b9e8;
+  --accent-text: #fff;
+}
+
+body.light[data-scheme="rose"] {
+  --accent: #b83f70;
+  --accent-hover: #96315b;
+  --accent-soft: #fbeaf1;
+  --accent-border: #e8b6cb;
+  --accent-text: #fff;
+}
+
+body.light[data-scheme="amber"] {
+  --accent: #956000;
+  --accent-hover: #784c00;
+  --accent-soft: #fbf2de;
+  --accent-border: #e5cc98;
+  --accent-text: #fff;
+}
+
+body.light[data-scheme="crimson"] {
+  --accent: #b83232;
+  --accent-hover: #982626;
+  --accent-soft: #fbeaea;
+  --accent-border: #e6b2b2;
+  --accent-text: #fff;
+}
+
+body.light[data-scheme="teal"] {
+  --accent: #167d78;
+  --accent-hover: #11635f;
+  --accent-soft: #e3f4f2;
+  --accent-border: #a8d5d0;
+  --accent-text: #fff;
+}
+
+body.light[data-scheme="slate"] {
+  --accent: #52657d;
+  --accent-hover: #3f5065;
+  --accent-soft: #eaeff5;
+  --accent-border: #bcc8d7;
+  --accent-text: #fff;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+.backup-page {
+  width: min(100% - 40px, 680px);
+  min-height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.backup-header {
+  padding: 48px 0 30px;
+  text-align: center;
+}
+
+.backup-header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.8px;
+}
+
+.backup-header p {
+  margin: 7px 0 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.backup-content {
+  flex: 1;
+  padding: 12px 0 40px;
+}
+
+.page-description {
+  margin: 0 0 32px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+}
+
+.backup-section {
+  margin-bottom: 30px;
+}
+
+.section-heading {
+  margin-bottom: 14px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.section-heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.backup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.backup-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  min-height: 132px;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.backup-card:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--hover);
+  transform: translateY(-2px);
+}
+
+.backup-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.backup-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.card-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 20px;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.card-description {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status-message {
+  min-height: 42px;
+  margin: 24px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.status-message[data-status="success"] {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-message[data-status="error"] {
+  border-color: #b83232;
+  color: #e07878;
+}
+
+.backup-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 420px) {
+  .backup-page {
+    width: min(100% - 28px, 680px);
+  }
+
+  .backup-card {
+    min-height: 120px;
+    padding: 13px;
+  }
+}
