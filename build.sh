@@ -28,9 +28,7 @@ mkdir -p "dist/${VERSION}"
     ./content.js \
     ./storage.js \
     ./popup \
-    ./subscriptions.html \
-    ./subscriptions.js \
-    ./subscriptions.css \
+    ./subscriptions \
     ./icons \
     ./LICENSE
 

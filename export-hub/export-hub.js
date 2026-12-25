@@ -104,6 +104,7 @@ function parseCsv(text) {
   let row = [];
   let field = "";
   let quoted = false;
+  let justClosedQuote = false;
 
   text = text.replace(/^\uFEFF/, "");
 
@@ -116,15 +117,32 @@ function parseCsv(text) {
         i++;
       } else if (char === '"') {
         quoted = false;
+        justClosedQuote = true;
       } else {
         field += char;
       }
+    } else if (
+      justClosedQuote &&
+      char !== "," &&
+      char !== "\n" &&
+      char !== "\r"
+    ) {
+      throw new Error("Unexpected characters after quotation marks");
     } else if (char === '"') {
-      quoted = true;
+      if (field.length === 0) {
+        quoted = true;
+      } else {
+        throw new Error("Unexpected quotation mark in CSV.");
+      }
     } else if (char === ",") {
+      justClosedQuote = false;
       row.push(field);
       field = "";
-    } else if (char === "\n") {
+    } else if (char === "\n" || char === "\r") {
+      if (char === "\r" && text[i + 1] === "\n") {
+        i++;
+      }
+      justClosedQuote = false;
       row.push(field);
       rows.push(row);
       row = [];
@@ -132,6 +150,10 @@ function parseCsv(text) {
     } else if (char !== "\r") {
       field += char;
     }
+  }
+
+  if (quoted === true) {
+    throw new Error("CSV contains unclosed quotation mark");
   }
 
   if (field || row.length) {
@@ -144,20 +166,37 @@ function parseCsv(text) {
   }
 
   const headers = rows.shift().map((header) => header.trim().toLowerCase());
+  if (new Set(headers).size !== headers.length) {
+    throw new Error("CSV contains duplicate column headers.");
+  }
+  if (rows.length === 0) {
+    throw new Error("CSV contains no subscription");
+  }
+
   const idIndex = headers.indexOf("channel id");
   const nameIndex = headers.indexOf("channel name");
   const dateIndex = headers.indexOf("subscribed at");
+  const urlIndex = headers.indexOf("channel url");
 
   if (idIndex === -1) {
     throw new Error("CSV file is missing the Channel ID column.");
   }
 
-  return rows
+  const nonEmptyRows = rows.filter((values) =>
+    values.some((value) => value.trim()),
+  );
+
+  if (nonEmptyRows.some((values) => values.length !== headers.length)) {
+    throw new Error("CSV contains a row with an incorrect number of columns.");
+  }
+
+  return nonEmptyRows
     .filter((values) => values[idIndex]?.trim())
     .map((values) => ({
       id: values[idIndex].trim(),
       name: values[nameIndex]?.trim() || "Unknown channel",
       subscribed_at: values[dateIndex]?.trim() || new Date().toISOString(),
+      url: values[urlIndex]?.trim() || "",
     }));
 }
 
@@ -171,12 +210,14 @@ async function importChannels(channels) {
     throw new Error(response?.error || "Import failed.");
   }
 
-  return response.imported;
+  return response;
 }
 
 async function importJson(file) {
   const text = await file.text();
   const channels = JSON.parse(text);
+  console.log("Parsed data:", channels);
+  console.log("Is array:", Array.isArray(channels));
 
   if (!Array.isArray(channels)) {
     throw new Error("Invalid subscription backup file.");
@@ -280,8 +321,13 @@ jsonFileInput.addEventListener("change", () => {
 
   if (file) {
     runAction(async () => {
-      const imported = await importJson(file);
-      showStatus(`${imported} subscription(s) imported successfully.`);
+      const result = await importJson(file);
+      showStatus(
+        `imported : ${result.imported}
+        Invalid : ${result.invalid}
+        Duplicates : ${result.duplicateChannels}
+        ${result.imported > 0 ? "Import completed." : "No new subscriptions imported."}`,
+      );
     });
   }
 
@@ -293,8 +339,13 @@ csvFileInput.addEventListener("change", () => {
 
   if (file) {
     runAction(async () => {
-      const imported = await importCsv(file);
-      showStatus(`${imported} subscription(s) imported successfully.`);
+      const result = await importCsv(file);
+      showStatus(
+        `imported : ${result.imported}
+        Invalid : ${result.invalid}
+        Duplicates : ${result.duplicateChannels}
+        ${result.imported > 0 ? "Import completed." : "No new subscriptions imported."}`,
+      );
     });
   }
 

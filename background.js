@@ -101,7 +101,7 @@ async function fetchSubscriptionFeed(channels) {
       const response = await fetch(url);
 
       if (!response.ok) {
-        throw new Error(`Feed unavailable for ${channel.name}`);
+        throw new Error(`Feed unavailable for ${channel.name} (${channel.id})`);
       }
 
       const xml = new DOMParser().parseFromString(
@@ -153,6 +153,10 @@ async function fetchSubscriptionFeed(channels) {
     }),
   );
 
+  const rejectedResults = results.filter(
+    (result) => result.status === "rejected",
+  );
+
   const videos = results
     .filter((result) => result.status === "fulfilled")
     .flatMap((result) => result.value);
@@ -161,9 +165,14 @@ async function fetchSubscriptionFeed(channels) {
     ...new Map(videos.map((video) => [video.id, video])).values(),
   ];
 
-  return uniqueVideos.sort(
-    (a, b) => new Date(b.published_at) - new Date(a.published_at),
-  );
+  const errors = rejectedResults.map((result) => result.reason.message);
+
+  return {
+    videos: uniqueVideos.sort(
+      (a, b) => new Date(b.published_at) - new Date(a.published_at),
+    ),
+    errors,
+  };
 }
 
 // Handle requests from other extension scripts.
@@ -276,6 +285,8 @@ browser.runtime.onMessage.addListener(async (message) => {
         }
 
         let imported = 0;
+        let invalid = 0;
+        let duplicateChannels = 0;
 
         for (const channel of importedChannels) {
           if (
@@ -283,12 +294,16 @@ browser.runtime.onMessage.addListener(async (message) => {
             typeof channel.id !== "string" ||
             !/^UC[\w-]{22}$/.test(channel.id)
           ) {
+            invalid = invalid + 1;
             continue;
           }
 
           const existing = await MnemosyneStorage.getChannel(channel.id);
 
-          if (existing) continue;
+          if (existing) {
+            duplicateChannels = duplicateChannels + 1;
+            continue;
+          }
 
           await MnemosyneStorage.saveChannel({
             id: channel.id,
@@ -303,6 +318,8 @@ browser.runtime.onMessage.addListener(async (message) => {
         return {
           success: true,
           imported,
+          invalid,
+          duplicateChannels,
         };
       }
 
@@ -427,9 +444,36 @@ browser.runtime.onMessage.addListener(async (message) => {
 
         return {
           success: true,
-          videos: feed,
+          videos: feed.videos,
+          errors: feed.errors,
         };
       }
+
+      case "RECORD_CONSENT_REJECTION":
+        await MnemosyneStorage.recordConsentRejection();
+
+        return {
+          success: true,
+        };
+
+      case "GET_PRIVACY_STATISTICS":
+        return {
+          success: true,
+          statistics: await MnemosyneStorage.getPrivacyStatistics(),
+        };
+
+      case "RECORD_CONSENT_REJECTION":
+        await MnemosyneStorage.recordConsentRejection();
+
+        return {
+          success: true,
+        };
+
+      case "GET_PRIVACY_STATISTICS":
+        return {
+          success: true,
+          statistics: await MnemosyneStorage.getPrivacyStatistics(),
+        };
 
       default:
         return { success: false, error: "Unknown request" };

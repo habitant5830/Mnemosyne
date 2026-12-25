@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Export Hub | Mnemosyne</title>
+    <link rel="stylesheet" href="/styles/themes.css" />
+    <link rel="stylesheet" href="/export-hub/export-hub.css" />
+  </head>
+
+  <body>
+    <main class="dashboard">
+      <header class="backup-header">
+        <h1>Export Hub</h1>
+        <p>Backup or restore data.</p>
+      </header>
+      <section class="backup-section">
+        <div class="heading">
+          <h2>Complete Backup</h2>
+          <p>Back up or restore your Mnemosyne archive</p>
+        </div>
+
+        <div class="backup-actions">
+          <button id="export-archive" class="backup-card">
+            <span class="card-title">Export Archive</span>
+          </button>
+
+          <button id="import-archive" class="backup-card">
+            <span class="card-title">Restore Archive</span>
+          </button>
+        </div>
+
+        <input
+          type="file"
+          id="archive-file"
+          accept=".json,application/json"
+          hidden
+        />
+      </section>
+
+      <section>
+        <div class="heading">
+          <h2>Subscriptions</h2>
+          <p>Export or import your channel collection.</p>
+        </div>
+        <div class="backup-section">
+          <div class="backup-actions">
+            <button id="export-json" class="backup-card">
+              <span class="card-title">Export JSON</span>
+            </button>
+
+            <button id="export-csv" class="backup-card">
+              <span class="card-title">Export CSV</span>
+            </button>
+
+            <button id="import-json" class="backup-card">
+              <span class="card-title">Import JSON</span>
+            </button>
+
+            <button id="import-csv" class="backup-card">
+              <span class="card-title">Import CSV</span>
+            </button>
+          </div>
+
+          <input
+            type="file"
+            id="json-file"
+            accept=".json,application/json"
+            hidden
+          />
+
+          <input type="file" id="csv-file" accept=".csv,text/csv" hidden />
+        </div>
+      </section>
+
+      <p
+        id="status-message"
+        class="status-message"
+        role="status"
+        aria-live="polite"
+      >
+        Ready.
+      </p>
+    </main>
+    <script src="/export-hub/export-hub.js" defer></script>
+  </body>
+</html>

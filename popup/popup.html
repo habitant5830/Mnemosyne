@@ -4,36 +4,66 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mnemosyne</title>
-    <link rel="stylesheet" href="popup.css" />
+    <link rel="stylesheet" href="/styles/themes.css" />
+    <link rel="stylesheet" href="/popup/popup.css" />
   </head>
+
   <body>
     <main>
       <header>
-        <div>
+        <div class="brand">
           <h1>Mnemosyne</h1>
           <p>Your personal knowledge archive</p>
         </div>
 
         <div class="header-actions">
           <span id="archive-count">0 videos</span>
-          <button id="color-scheme-toggle" aria-label="Choose colour scheme">
+
+          <button id="overview-button" type="button" aria-label="Open overview">
+            📊
+          </button>
+
+          <button
+            id="color-scheme-toggle"
+            type="button"
+            aria-label="Choose colour scheme"
+            aria-expanded="false"
+          >
             ◉
           </button>
-          <button id="theme-toggle" aria-label="Switch theme">☀</button>
+
+          <button id="theme-toggle" type="button" aria-label="Switch theme">
+            ☀
+          </button>
         </div>
+
         <div id="color-scheme-popover" hidden>
           <h2>Colour scheme</h2>
           <div id="color-scheme-options"></div>
         </div>
       </header>
 
-      <nav class="tabs">
-        <button class="tab active" data-tab="watched">Watch History</button>
-        <button class="tab" data-tab="subscriptions">Subscriptions</button>
-        <button class="tab" data-tab="overview">Overview</button>
+      <nav class="tabs" aria-label="Main navigation">
+        <button class="tab active" data-tab="watched" type="button">
+          Watch History
+        </button>
+        <button class="tab" data-tab="subscriptions" type="button">
+          Subscriptions
+        </button>
+        <button class="tab" data-tab="options" type="button">Options</button>
       </nav>
 
       <section id="watched-panel" class="panel">
+        <section class="section">
+          <div class="section-heading">
+            <h2>Currently playing</h2>
+          </div>
+
+          <div id="currently-playing">
+            <p class="message">Checking current page...</p>
+          </div>
+        </section>
+
         <input
           type="search"
           id="search"
@@ -61,28 +91,7 @@
               placeholder="Channel ID, handle, or URL..."
               autocomplete="off"
             />
-            <button id="add-channel">Add</button>
-          </div>
-
-          <div class="subscription-backup">
-            <button id="export-subscriptions">Export JSON</button>
-            <button id="import-subscriptions">Import JSON</button>
-            <button id="export-subscriptions-csv">Export CSV</button>
-            <button id="import-subscriptions-csv">Import CSV</button>
-
-            <input
-              type="file"
-              id="import-subscriptions-csv-file"
-              accept=".csv,text/csv"
-              hidden
-            />
-
-            <input
-              type="file"
-              id="import-subscriptions-file"
-              accept=".json,application/json"
-              hidden
-            />
+            <button id="add-channel" type="button">Add</button>
           </div>
         </section>
 
@@ -103,68 +112,21 @@
         </section>
       </section>
 
-      <section id="overview-panel" class="panel" hidden>
+      <section id="options-panel" class="panel" hidden>
         <section class="section">
-          <h2>Currently playing</h2>
-
-          <div id="current-page">
-            <p class="message">Checking current page...</p>
+          <div class="section-heading">
+            <h2>Options</h2>
           </div>
-        </section>
-
-        <section class="section">
-          <h2>Archive statistics</h2>
-
-          <div class="stats-grid">
-            <div class="stat">
-              <strong id="stat-videos">—</strong>
-              <span>Unique videos</span>
-            </div>
-
-            <div class="stat">
-              <strong id="stat-visits">—</strong>
-              <span>Total visits</span>
-            </div>
-
-            <div class="stat">
-              <strong id="stat-repeats">—</strong>
-              <span>Repeat visits</span>
-            </div>
-
-            <div class="stat">
-              <strong id="stat-annotated">—</strong>
-              <span>Annotated videos</span>
-            </div>
-          </div>
-        </section>
-
-        <section class="section">
-          <h2>Manage your data</h2>
 
           <div class="data-actions">
-            <button id="export-backup">Backup Data (JSON)</button>
-            <button id="import-backup">Restore backup (JSON)</button>
-            <input
-              type="file"
-              id="backup-file"
-              accept=".json,application/json"
-              hidden
-            />
+            <button id="export-hub-button" type="button">Export Hub</button>
           </div>
-          <p class="backup-description">
-            Export or restore your YouTube archive and manage your channel
-            subscription backups.
-          </p>
-
-          <p id="backup-status" class="backup-status" aria-live="polite"></p>
         </section>
-
-        <p class="privacy-note">
-          Your archive and subscriptions are stored locally in your browser.
-        </p>
       </section>
 
-      <footer>Mnemosyne · Local YouTube archive</footer>
+      <footer>
+        Mnemosyne <span aria-hidden="true">·</span> Local YouTube archive
+      </footer>
     </main>
 
     <script src="popup.js"></script>

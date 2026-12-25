@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Overview | Mnemosyne</title>
+    <link rel="stylesheet" href="/styles/themes.css" />
+    <link rel="stylesheet" href="/overview/overview.css" />
+  </head>
+  <body>
+    <main class="dashboard">
+      <header>
+        <h2>Overview</h2>
+        <p>A statistics page of your local youtube history.</p>
+      </header>
+      <section>
+        <h2 class="overview-heading">Archive Data</h2>
+        <div class="archive-data">
+          <div id="unique-videos">
+            <strong id="stat-videos">0</strong>
+            <p>Unique videos watched.</p>
+          </div>
+          <div id="total-visits">
+            <strong id="stat-visits">0</strong>
+            <p>Total visits on youtube.</p>
+          </div>
+          <div id="repeat-visits">
+            <strong id="stat-repeats">0</strong>
+            <p>Repeated visits on youtube.</p>
+          </div>
+          <div id="annotated-videos">
+            <strong id="stat-annotated">0</strong>
+            <p>Annotated videos.</p>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h2 class="overview-heading">Privacy statistics</h2>
+        <div class="privacy-stats">
+          <div id="cookie-consents">
+            <strong id="stat-consent-rejections">0</strong>
+            <p>Successful cookie consents rejections.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!--Scripts-->
+    <script src="/overview/overview.js"></script>
+  </body>
+</html>

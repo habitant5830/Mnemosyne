@@ -273,3 +273,122 @@ browser.runtime.onMessage.addListener(async (message) => {
     video,
   };
 });
+
+// Automatically reject optional YouTube cookie consent.
+(() => {
+  const DIALOG_SELECTOR = "ytd-consent-bump-v2-lightbox";
+
+  const REJECT_SELECTOR =
+    'button[aria-label="Reject the use of cookies and other data for the purposes described"]';
+
+  const processedDialogs = new WeakSet();
+
+  async function waitForDialogDismissal(dialog, timeout = 8000) {
+    function isDialogHidden() {
+      if (!dialog.isConnected) {
+        return true;
+      }
+
+      if (dialog.hidden || dialog.getAttribute("aria-hidden") === "true") {
+        return true;
+      }
+
+      const style = window.getComputedStyle(dialog);
+
+      return (
+        style.display === "none" ||
+        style.visibility === "hidden" ||
+        style.opacity === "0" ||
+        dialog.getBoundingClientRect().width === 0 ||
+        dialog.getBoundingClientRect().height === 0
+      );
+    }
+
+    if (isDialogHidden()) {
+      return true;
+    }
+
+    return new Promise((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (isDialogHidden()) {
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve(true);
+        }
+      });
+
+      const timer = setTimeout(() => {
+        observer.disconnect();
+        resolve(isDialogHidden());
+      }, timeout);
+
+      observer.observe(document.documentElement, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["hidden", "style", "class", "aria-hidden"],
+      });
+    });
+  }
+
+  async function handleConsentDialog(dialog) {
+    if (processedDialogs.has(dialog)) return;
+
+    const rejectButton = dialog.querySelector(REJECT_SELECTOR);
+
+    if (!rejectButton) return;
+
+    if (
+      rejectButton.disabled ||
+      rejectButton.getAttribute("aria-disabled") === "true"
+    ) {
+      return;
+    }
+
+    processedDialogs.add(dialog);
+
+    console.info("[Mnemosyne] Rejecting optional consent.");
+
+    rejectButton.click();
+
+    const dismissed = await waitForDialogDismissal(dialog);
+
+    if (!dismissed) {
+      console.warn(
+        "[Mnemosyne] Consent dialog did not disappear. No statistic recorded.",
+      );
+      return;
+    }
+
+    try {
+      const response = await browser.runtime.sendMessage({
+        type: "RECORD_CONSENT_REJECTION",
+      });
+
+      if (!response?.success) {
+        throw new Error(response?.error || "Statistics update failed.");
+      }
+
+      console.info("[Mnemosyne] Consent rejection recorded.");
+    } catch (error) {
+      console.error("[Mnemosyne] Could not record consent rejection:", error);
+    }
+  }
+
+  function scanForConsentDialog() {
+    const dialog = document.querySelector(DIALOG_SELECTOR);
+
+    if (dialog) {
+      handleConsentDialog(dialog);
+    }
+  }
+
+  const observer = new MutationObserver(scanForConsentDialog);
+
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+  });
+
+  scanForConsentDialog();
+})();

@@ -1,6 +1,6 @@
 (() => {
   const DB_NAME = "MnemosyneDB";
-  const DB_VERSION = 4;
+  const DB_VERSION = 5;
   const STORE_NAME = "videos";
 
   let dbPromise = null;
@@ -38,6 +38,12 @@
 
         if (!database.objectStoreNames.contains("channels")) {
           database.createObjectStore("channels", {
+            keyPath: "id",
+          });
+        }
+
+        if (!database.objectStoreNames.contains("privacy_stats")) {
+          database.createObjectStore("privacy_stats", {
             keyPath: "id",
           });
         }
@@ -301,6 +307,50 @@
     return runTransaction("channels", "readwrite", (store) => store.delete(id));
   }
 
+  function recordConsentRejection() {
+    return openDatabase().then((database) => {
+      return new Promise((resolve, reject) => {
+        const transaction = database.transaction("privacy_stats", "readwrite");
+
+        const store = transaction.objectStore("privacy_stats");
+        const request = store.get("consent_rejections");
+
+        let updatedRecord;
+
+        request.onsuccess = () => {
+          const current = request.result || {
+            id: "consent_rejections",
+            count: 0,
+          };
+
+          updatedRecord = {
+            id: "consent_rejections",
+            count: (Number(current.count) || 0) + 1,
+            updated_at: new Date().toISOString(),
+          };
+
+          store.put(updatedRecord);
+        };
+
+        transaction.oncomplete = () => resolve(updatedRecord);
+
+        transaction.onerror = () =>
+          reject(transaction.error || new Error("Statistics update failed"));
+
+        transaction.onabort = () =>
+          reject(transaction.error || new Error("Statistics update aborted"));
+      });
+    });
+  }
+
+  function getPrivacyStatistics() {
+    return runTransaction("privacy_stats", "readonly", (store) =>
+      store.get("consent_rejections"),
+    ).then((record) => ({
+      consentRejections: Number(record?.count) || 0,
+    }));
+  }
+
   globalThis.MnemosyneStorage = {
     openDatabase,
     saveVideo,
@@ -312,5 +362,7 @@
     getChannel,
     getAllChannels,
     deleteChannel,
+    recordConsentRejection,
+    getPrivacyStatistics,
   };
 })();
