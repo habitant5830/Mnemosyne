@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mnemosyne Home | Mnemosyne</title>
+    <link rel="stylesheet" href="../styles/themes.css" />
+    <link rel="stylesheet" href="homepage.css" />
+  </head>
+  <body>
+    <div class="app">
+      <main>
+        <header class="page-header">
+          <h1>Mnemosyne</h1>
+          <p>Your personal YouTube library</p>
+        </header>
+        <header class="searchbar">
+          <form
+            action="https://www.youtube.com/results"
+            method="GET"
+            class="search-form"
+          >
+            <input
+              type="search"
+              name="search_query"
+              placeholder="Search Youtube Videos..."
+            />
+          </form>
+        </header>
+        <div class="dashboard">
+          <h2>Dashboard</h2>
+          <div class="dashboard-grid">
+            <button
+              class="dashboard-card"
+              type="button"
+              data-page="subscriptions"
+            >
+              <h3>Subscriptions</h3>
+              <p>Manage your subscribed channels.</p>
+            </button>
+
+            <button class="dashboard-card" type="button" data-page="feed">
+              <h3>Subscriptions Feed</h3>
+              <p>Recent uploads from your channels.</p>
+            </button>
+
+            <button class="dashboard-card" type="button" data-page="history">
+              <h3>Watch History</h3>
+              <p>Videos you've watched.</p>
+            </button>
+
+            <button
+              class="dashboard-card"
+              type="button"
+              data-page="watch-later"
+            >
+              <h3>Watch Later</h3>
+              <p>Videos saved for another time.</p>
+            </button>
+
+            <button class="dashboard-card" type="button" data-page="favourites">
+              <h3>Favourites</h3>
+              <p>Your personally bookmarked videos.</p>
+            </button>
+
+            <button class="dashboard-card" type="button" data-page="playlists">
+              <h3>Playlists</h3>
+              <p>Your personal video collections.</p>
+            </button>
+
+            <button class="dashboard-card" type="button" data-page="liked">
+              <h3>Liked Videos</h3>
+              <p>Videos you've locally marked as liked.</p>
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="homepage.js"></script>
+  </body>
+</html>

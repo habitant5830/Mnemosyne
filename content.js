@@ -1,100 +1,7 @@
 let navigationToken = 0;
 let lastSavedVideoId = null;
 
-function getCurrentVideoId() {
-  const url = new URL(window.location.href);
-
-  if (url.pathname !== "/watch") return null;
-
-  return url.searchParams.get("v");
-}
-
-function getPageTitle() {
-  return (
-    document
-      .querySelector("ytd-watch-metadata h1 yt-formatted-string")
-      ?.textContent?.trim() ||
-    document.querySelector("ytd-watch-metadata h1")?.textContent?.trim() ||
-    ""
-  );
-}
-
-function getChannelData() {
-  const selectors = [
-    "#owner #channel-name a",
-    "#owner ytd-channel-name a",
-    "ytd-watch-metadata #owner a[href*='/@']",
-    "ytd-watch-metadata #owner a[href*='/channel/']",
-    "ytd-video-owner-renderer a[href*='/channel/']",
-    "ytd-video-owner-renderer a[href*='/@']",
-  ];
-
-  let channelLink = null;
-
-  for (const selector of selectors) {
-    channelLink = document.querySelector(selector);
-
-    if (channelLink) break;
-  }
-
-  if (!channelLink) {
-    return {
-      name: "",
-      id: "",
-      url: "",
-    };
-  }
-
-  const channelUrl = new URL(channelLink.getAttribute("href"), location.origin);
-
-  const channelName =
-    channelLink.innerText?.trim() || channelLink.textContent?.trim() || "";
-
-  const channelId =
-    channelUrl.pathname.match(/\/channel\/(UC[\w-]{22})/)?.[1] ||
-    document.querySelector('meta[itemprop="channelId"]')?.content ||
-    document
-      .querySelector('meta[property="og:url"]')
-      ?.content.match(/\/channel\/(UC[\w-]{22})/)?.[1] ||
-    document
-      .querySelector('link[itemprop="url"]')
-      ?.href.match(/\/channel\/(UC[\w-]{22})/)?.[1] ||
-    "";
-
-  return {
-    name: channelName,
-    id: channelId,
-    url: channelUrl.href,
-  };
-}
-
-function extractVideoData(videoId) {
-  const title = getPageTitle();
-
-  if (!title) return null;
-
-  const channel = getChannelData();
-
-  const thumbnail = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-
-  const publishedAt =
-    document.querySelector('meta[itemprop="datePublished"]')?.content || null;
-
-  return {
-    id: videoId,
-    title,
-    url: `https://www.youtube.com/watch?v=${videoId}`,
-    channel,
-    thumbnail,
-    published_at: publishedAt,
-  };
-}
-
-function wait(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-// Wait for YouTube's video metadata to settle after navigation.
+// Wait to get YouTube's video metadata.
 async function waitForVideoData(token, videoId) {
   let previousTitle = "";
   let stableCount = 0;
@@ -125,7 +32,7 @@ async function waitForVideoData(token, videoId) {
   return null;
 }
 
-// Save the extracted video to IndexedDB.
+// Save extracted video to DB.
 async function saveVideo(video) {
   try {
     const response = await browser.runtime.sendMessage({
@@ -193,42 +100,97 @@ async function saveVideo(video) {
   }
 }
 
-async function handleNavigation() {
-  const token = ++navigationToken;
-  const videoId = getCurrentVideoId();
-
-  // Prevent duplicate saves from multiple events for the same navigation.
-  if (videoId === lastSavedVideoId) return;
-
-  const video = await waitForVideoData(token, videoId);
-
-  if (!video || token !== navigationToken) return;
-
-  const saved = await saveVideo(video);
-
-  if (saved && token === navigationToken) {
-    lastSavedVideoId = videoId;
-  }
-}
-
-// Initial page load.
-handleNavigation();
-
-// Subsequent YouTube SPA navigation.
-window.addEventListener("yt-navigate-finish", handleNavigation);
-
 // Track when playback starts in this tab.
 let mnemosyneLastPlayStartedAt = 0;
 
-document.addEventListener(
-  "play",
-  (event) => {
-    if (event.target instanceof HTMLVideoElement) {
-      mnemosyneLastPlayStartedAt = Date.now();
-    }
-  },
-  true,
-);
+// Fetch page title
+function getPageTitle() {
+  return (
+    document
+      .querySelector("ytd-watch-metadata h1 yt-formatted-string")
+      ?.textContent?.trim() ||
+    document.querySelector("ytd-watch-metadata h1")?.textContent?.trim() ||
+    ""
+  );
+}
+
+// fetch channel informations
+function getChannelData() {
+  const selectors = [
+    "#owner #channel-name a",
+    "#owner ytd-channel-name a",
+    "ytd-watch-metadata #owner a[href*='/@']",
+    "ytd-watch-metadata #owner a[href*='/channel/']",
+    "ytd-video-owner-renderer a[href*='/channel/']",
+    "ytd-video-owner-renderer a[href*='/@']",
+  ];
+
+  let channelLink = null;
+
+  for (const selector of selectors) {
+    channelLink = document.querySelector(selector);
+
+    if (channelLink) break;
+  }
+
+  if (!channelLink) {
+    return {
+      name: "",
+      id: "",
+      url: "",
+    };
+  }
+
+  const channelUrl = new URL(channelLink.getAttribute("href"), location.origin);
+
+  const channelName =
+    channelLink.innerText?.trim() || channelLink.textContent?.trim() || "";
+
+  const channelId =
+    channelUrl.pathname.match(/\/channel\/(UC[\w-]{22})/)?.[1] ||
+    document.querySelector('meta[itemprop="channelId"]')?.content ||
+    document
+      .querySelector('meta[property="og:url"]')
+      ?.content.match(/\/channel\/(UC[\w-]{22})/)?.[1] ||
+    document
+      .querySelector('link[itemprop="url"]')
+      ?.href.match(/\/channel\/(UC[\w-]{22})/)?.[1] ||
+    "";
+
+  return {
+    name: channelName,
+    id: channelId,
+    url: channelUrl.href,
+  };
+}
+
+// Fetching the data about extracted video
+function extractVideoData(videoId) {
+  const title = getPageTitle();
+
+  if (!title) return null;
+
+  const channel = getChannelData();
+
+  const thumbnail = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+
+  const publishedAt =
+    document.querySelector('meta[itemprop="datePublished"]')?.content || null;
+
+  return {
+    id: videoId,
+    title,
+    url: `https://www.youtube.com/watch?v=${videoId}`,
+    channel,
+    thumbnail,
+    published_at: publishedAt,
+  };
+}
+
+// Wait for the specified duration.
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 // Respond to playback-state requests from background.js.
 browser.runtime.onMessage.addListener(async (message) => {
@@ -392,3 +354,60 @@ browser.runtime.onMessage.addListener(async (message) => {
 
   scanForConsentDialog();
 })();
+
+// Handling navigation
+async function handleNavigation() {
+  const token = ++navigationToken;
+  const videoId = getCurrentVideoId();
+
+  // Prevent duplicate saves from multiple events for the same navigation.
+  if (!videoId || videoId === lastSavedVideoId) return;
+
+  const video = await waitForVideoData(token, videoId);
+
+  if (!video || token !== navigationToken) return;
+
+  const saved = await saveVideo(video);
+
+  if (saved && token === navigationToken) {
+    lastSavedVideoId = videoId;
+  }
+}
+
+// Current video id
+function getCurrentVideoId() {
+  const url = new URL(window.location.href);
+
+  if (url.pathname !== "/watch") return null;
+
+  return url.searchParams.get("v");
+}
+
+// Redirect unwanted YouTube pages to Mnemosyne.
+function redirectUnwantedPages() {
+  const url = new URL(window.location.href);
+
+  if (url.pathname === "/" || url.pathname === "/shorts") {
+    browser.runtime.sendMessage({
+      type: "REDIRECT_TO_HOMEPAGE",
+    });
+  }
+}
+
+// Function calls
+handleNavigation();
+redirectUnwantedPages();
+
+// Event listeners
+window.addEventListener("yt-navigate-finish", handleNavigation);
+window.addEventListener("yt-navigate-finish", redirectUnwantedPages);
+
+document.addEventListener(
+  "play",
+  (event) => {
+    if (event.target instanceof HTMLVideoElement) {
+      mnemosyneLastPlayStartedAt = Date.now();
+    }
+  },
+  true,
+);

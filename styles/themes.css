@@ -3,7 +3,7 @@
   --background: #171717;
   --surface: #202020;
   --surface-raised: #262626;
-  --border: #383838;
+  --border-color: #383838;
   --hover: #303030;
   --accent: #55b6f0;
   --accent-hover: #3598d5;
@@ -22,7 +22,7 @@ body.light {
   --background: #f7f7f7;
   --surface: #ffffff;
   --surface-raised: #f0f0f0;
-  --border: #dedede;
+  --border-color: #dedede;
   --hover: #eeeeee;
   --accent: #1769aa;
   --accent-hover: #10558d;

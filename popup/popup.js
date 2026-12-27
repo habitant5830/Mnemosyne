@@ -374,8 +374,6 @@ async function loadSubscriptionFeed() {
       const title = document.createElement("a");
       title.href = video.url;
       title.textContent = video.title;
-      title.target = "_blank";
-      title.rel = "noopener noreferrer";
 
       const channel = document.createElement("p");
       channel.textContent = video.channel.name;

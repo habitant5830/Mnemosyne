@@ -176,7 +176,21 @@ async function fetchSubscriptionFeed(channels) {
 }
 
 // Handle requests from other extension scripts.
-browser.runtime.onMessage.addListener(async (message) => {
+// Handle requests from other extension scripts.
+browser.runtime.onMessage.addListener(async (message, sender) => {
+  // Redirect the requesting YouTube tab to Mnemosyne.
+  if (message.type === "REDIRECT_TO_HOMEPAGE") {
+    if (sender.tab?.id === undefined) {
+      return { success: false, error: "Requesting tab not found." };
+    }
+
+    await browser.tabs.update(sender.tab.id, {
+      url: browser.runtime.getURL("subscriptions/homepage.html"),
+    });
+
+    return { success: true };
+  }
+
   try {
     await migrateLegacyArchive();
 

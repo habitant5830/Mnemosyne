@@ -1,0 +1,105 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--background);
+}
+
+.app {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 24px;
+  width: 100%;
+}
+
+a {
+  text-decoration: none;
+}
+
+.page-header {
+  margin: 10px;
+}
+
+.page-header > h1 {
+  font-size: 1.8rem;
+  margin-bottom: 8px;
+}
+
+.page-header > p {
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+
+.searchbar {
+  display: flex;
+  justify-content: center;
+  margin: 3rem 0;
+}
+
+.search-form {
+  width: 100%;
+  max-width: 600px;
+}
+
+.searchbar input {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px;
+  width: 100%;
+}
+
+.dashboard > h2 {
+  text-align: left;
+  margin-bottom: 1rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.dashboard-card {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--surface);
+  color: inherit;
+}
+
+.dashboard-card:hover {
+  background: var(--hover);
+}
+
+.dashboard-card > h3 {
+  font-size: 1.1rem;
+  margin: 0 0 8px;
+  color: inherit;
+}
+
+.dashboard-card > p {
+  font-size: 0.9rem;
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .app {
+    padding: 12px;
+  }
+  .dashboard-grid {
+    padding: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  }
+  .searchbar {
+    margin: 1.5rem 0;
+  }
+}
