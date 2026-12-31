@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mnemosyne — Player</title>
+
+    <link rel="stylesheet" href="../styles/themes.css" />
+    <link rel="stylesheet" href="player.css" />
+
+    <script src="player.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <button id="back-button" type="button">Back</button>
+      <h1>Mnemosyne</h1>
+    </header>
+
+    <main>
+      <div id="player-container">
+        <p id="player-status">Loading video...</p>
+      </div>
+
+      <section id="video-information">
+        <h2 id="video-title"></h2>
+        <p id="video-channel"></p>
+        <p id="video-date"></p>
+
+        <button id="watch-later-button" type="button" hidden>
+          Save for later
+        </button>
+      </section>
+    </main>
+  </body>
+</html>

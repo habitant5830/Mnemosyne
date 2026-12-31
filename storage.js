@@ -109,6 +109,26 @@
     return runTransaction(STORE_NAME, "readwrite", (store) => store.delete(id));
   }
 
+  // Add a video to Watch Later.
+  function addToWatchLater(id) {
+    return getVideo(id).then((video) => {
+      if (!video) return false;
+
+      video.watch_later = true;
+      return saveVideo(video);
+    });
+  }
+
+  // Remove a video from Watch Later without deleting it.
+  function removeFromWatchLater(id) {
+    return getVideo(id).then((video) => {
+      if (!video) return false;
+
+      video.watch_later = false;
+      return saveVideo(video);
+    });
+  }
+
   function hasValue(value) {
     if (value === null || value === undefined) return false;
 
@@ -364,5 +384,7 @@
     deleteChannel,
     recordConsentRejection,
     getPrivacyStatistics,
+    addToWatchLater,
+    removeFromWatchLater,
   };
 })();

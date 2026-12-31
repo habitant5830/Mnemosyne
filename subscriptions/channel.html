@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Channel | Mnemosyne</title>
+
+    <link rel="stylesheet" href="../styles/themes.css" />
+    <link rel="stylesheet" href="homepage.css" />
+    <link rel="stylesheet" href="channel.css" />
+
+    <script src="channel.js" defer></script>
+  </head>
+
+  <body>
+    <div class="app">
+      <main>
+        <header class="page-header">
+          <h1>Mnemosyne</h1>
+          <p>Your personal YouTube library</p>
+        </header>
+
+        <button id="back-button" type="button">Back</button>
+
+        <section id="channel-information">
+          <h2 id="channel-name">Loading channel...</h2>
+          <a id="channel-link" target="_blank" rel="noopener noreferrer">
+            Open on YouTube
+          </a>
+        </section>
+
+        <section id="archived-section">
+          <h2>Archived videos</h2>
+          <div id="archived-videos"></div>
+        </section>
+
+        <section id="recent-section">
+          <h2>Recent uploads</h2>
+          <div id="recent-videos"></div>
+        </section>
+      </main>
+    </div>
+    <script src="channel.js" defer></script>
+  </body>
+</html>

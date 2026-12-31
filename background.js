@@ -176,7 +176,6 @@ async function fetchSubscriptionFeed(channels) {
 }
 
 // Handle requests from other extension scripts.
-// Handle requests from other extension scripts.
 browser.runtime.onMessage.addListener(async (message, sender) => {
   // Redirect the requesting YouTube tab to Mnemosyne.
   if (message.type === "REDIRECT_TO_HOMEPAGE") {
@@ -444,6 +443,44 @@ browser.runtime.onMessage.addListener(async (message, sender) => {
             annotatedVideos,
           },
         };
+      }
+
+      case "GET_WATCH_HISTORY": {
+        const videos = await MnemosyneStorage.getAllVideos();
+
+        const history = videos.sort(
+          (a, b) => new Date(b.last_seen_at) - new Date(a.last_seen_at),
+        );
+
+        return {
+          success: true,
+          videos: history,
+        };
+      }
+
+      case "GET_WATCH_LATER": {
+        const videos = await MnemosyneStorage.getAllVideos();
+
+        const watchLater = videos
+          .filter((video) => video.watch_later === true)
+          .sort((a, b) => new Date(b.last_seen_at) - new Date(a.last_seen_at));
+
+        return {
+          success: true,
+          videos: watchLater,
+        };
+      }
+
+      case "ADD_TO_WATCH_LATER": {
+        const success = await MnemosyneStorage.addToWatchLater(message.id);
+
+        return { success: Boolean(success) };
+      }
+
+      case "REMOVE_FROM_WATCH_LATER": {
+        const success = await MnemosyneStorage.removeFromWatchLater(message.id);
+
+        return { success: Boolean(success) };
       }
 
       case "RESOLVE_CHANNEL":

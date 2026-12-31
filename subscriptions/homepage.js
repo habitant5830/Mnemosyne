@@ -125,6 +125,20 @@ async function loadHistory() {
   }
 }
 
+function createChannelLink(channel) {
+  const element = document.createElement(channel?.url ? "a" : "span");
+
+  element.textContent = channel?.name || "Unknown channel";
+
+  if (channel?.url) {
+    element.href = browser.runtime.getURL(
+      `subscriptions/channel.html?channelUrl=${encodeURIComponent(channel.url)}`,
+    );
+  }
+
+  return element;
+}
+
 function renderHistory(videos) {
   const historyList = document.getElementById("history-list");
   historyList.replaceChildren();
@@ -135,6 +149,7 @@ function renderHistory(videos) {
   }
 
   videos.forEach((video) => {
+    console.log("Video channel:", video.channel);
     const item = document.createElement("article");
 
     const thumbnail = document.createElement("img");
@@ -148,7 +163,7 @@ function renderHistory(videos) {
     title.textContent = video.title;
 
     const channel = document.createElement("p");
-    channel.textContent = video.channel?.name || "Unknown channel";
+    channel.appendChild(createChannelLink(video.channel));
 
     const watched = document.createElement("p");
     watched.textContent = `Last watched: ${new Date(video.last_seen_at).toLocaleDateString("en-IN")}`;

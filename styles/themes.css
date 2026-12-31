@@ -24,10 +24,10 @@ body.light {
   --surface-raised: #f0f0f0;
   --border-color: #dedede;
   --hover: #eeeeee;
-  --accent: #1769aa;
-  --accent-hover: #10558d;
-  --accent-soft: #e5f2fc;
-  --accent-border: #a9cde9;
+  --accent: #cc0000;
+  --accent-hover: #aa0000;
+  --accent-soft: #fce8e8;
+  --accent-border: #e6aaaa;
   --accent-text: #ffffff;
   --error: #b83232;
   --error-background-color: #fbeaea;

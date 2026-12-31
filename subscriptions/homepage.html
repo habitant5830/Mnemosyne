@@ -27,7 +27,7 @@
             />
           </form>
         </header>
-        <div class="dashboard">
+        <section id="dashboard" class="dashboard">
           <h2>Dashboard</h2>
           <div class="dashboard-grid">
             <button
@@ -73,7 +73,56 @@
               <p>Videos you've locally marked as liked.</p>
             </button>
           </div>
-        </div>
+        </section>
+        <section id="subscriptions" hidden>
+          <button type="button" class="back-to-dashboard">
+            Back to Dashboard
+          </button>
+          <div id="channel-list"></div>
+          <!-- Subscriptions content -->
+        </section>
+
+        <section id="feed" hidden>
+          <button type="button" class="back-to-dashboard">
+            Back to Dashboard
+          </button>
+          <div id="feed-list"></div>
+        </section>
+
+        <section id="history" hidden>
+          <button type="button" class="back-to-dashboard">
+            Back to Dashboard
+          </button>
+          <div id="history-list"></div>
+        </section>
+
+        <section id="watch-later" hidden>
+          <button type="button" class="back-to-dashboard">
+            Back to Dashboard
+          </button>
+          <div id="watch-later-list"></div>
+        </section>
+
+        <section id="favourites" hidden>
+          <button type="button" class="back-to-dashboard">
+            Back to Dashboard
+          </button>
+          <!-- Favourites -->
+        </section>
+
+        <section id="playlists" hidden>
+          <button type="button" class="back-to-dashboard">
+            Back to Dashboard
+          </button>
+          <!-- Playlists -->
+        </section>
+
+        <section id="liked" hidden>
+          <button type="button" class="back-to-dashboard">
+            Back to Dashboard
+          </button>
+          <!-- Liked videos -->
+        </section>
       </main>
     </div>
     <script src="homepage.js"></script>

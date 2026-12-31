@@ -144,7 +144,10 @@ function getChannelData() {
   const channelUrl = new URL(channelLink.getAttribute("href"), location.origin);
 
   const channelName =
-    channelLink.innerText?.trim() || channelLink.textContent?.trim() || "";
+    channelLink.innerText?.trim() ||
+    channelLink.textContent?.trim() ||
+    channelLink.querySelector("img")?.alt?.trim() ||
+    "";
 
   const channelId =
     channelUrl.pathname.match(/\/channel\/(UC[\w-]{22})/)?.[1] ||
@@ -185,6 +188,64 @@ function extractVideoData(videoId) {
     thumbnail,
     published_at: publishedAt,
   };
+}
+
+// Add or update the Watch Later button on YouTube.
+async function updateWatchLaterButton(video) {
+  const container = document.querySelector("#top-level-buttons-computed");
+  if (!container) return;
+
+  let button = document.getElementById("mnemosyne-watch-later");
+
+  if (!button) {
+    button = document.createElement("button");
+    button.id = "mnemosyne-watch-later";
+    button.type = "button";
+
+    button.addEventListener("click", async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      const videoId = button.dataset.videoId;
+      const isSaved = button.dataset.saved === "true";
+
+      button.disabled = true;
+
+      try {
+        const response = await browser.runtime.sendMessage({
+          type: isSaved ? "REMOVE_FROM_WATCH_LATER" : "ADD_TO_WATCH_LATER",
+          id: videoId,
+        });
+
+        if (!response?.success) {
+          throw new Error("Watch Later update failed.");
+        }
+
+        button.dataset.saved = String(!isSaved);
+        button.textContent = isSaved ? "Save for later" : "Remove from later";
+      } catch (error) {
+        console.error("[Mnemosyne] Watch Later error:", error);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    container.appendChild(button);
+  } else if (button.parentElement !== container) {
+    container.appendChild(button);
+  }
+
+  button.dataset.videoId = video.id;
+  button.disabled = false;
+
+  const response = await browser.runtime.sendMessage({
+    type: "GET_VIDEO",
+    id: video.id,
+  });
+
+  const isSaved = response?.success && response.video?.watch_later === true;
+
+  button.dataset.saved = String(isSaved);
+  button.textContent = isSaved ? "Remove from later" : "Save for later";
 }
 
 // Wait for the specified duration.
@@ -368,6 +429,7 @@ async function handleNavigation() {
   if (!video || token !== navigationToken) return;
 
   const saved = await saveVideo(video);
+  await updateWatchLaterButton(video);
 
   if (saved && token === navigationToken) {
     lastSavedVideoId = videoId;
