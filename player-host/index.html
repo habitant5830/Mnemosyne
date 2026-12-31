@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>Mnemosyne Player</title>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #171717;
+        color: #eee;
+        font-family: sans-serif;
+      }
+
+      #player {
+        width: 100%;
+        max-width: 1100px;
+        aspect-ratio: 16 / 9;
+      }
+
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="player"></div>
+      <p id="status"></p>
+    </main>
+
+    <script>
+      const videoId = new URLSearchParams(location.search).get("videoId");
+      const player = document.querySelector("#player");
+      const status = document.querySelector("#status");
+
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId || "")) {
+        status.textContent = "Invalid or missing YouTube video ID.";
+      } else {
+        const iframe = document.createElement("iframe");
+
+        iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}`;
+        iframe.title = "YouTube video player";
+        iframe.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        iframe.allowFullscreen = true;
+
+        player.appendChild(iframe);
+      }
+    </script>
+  </body>
+</html>
